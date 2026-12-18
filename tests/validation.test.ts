@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import {
+  borrowRequestSchema,
+  laptopSchema,
+  registerSchema,
+} from "@/lib/validation/schemas";
+
+describe("Zod Security & Input Validation", () => {
+  it("prevents admin self-assignment at registration", () => {
+    const res = registerSchema.safeParse({
+      fullName: "Malicious User",
+      email: "hacker@example.com",
+      password: "Password123",
+      role: "admin",
+      institution: "Test University",
+    });
+    expect(res.success).toBe(false);
+  });
+
+  it("accepts valid student/donor/faculty registrations", () => {
+    for (const role of ["student", "donor", "faculty_senior"] as const) {
+      const res = registerSchema.safeParse({
+        fullName: "Priya Nair",
+        email: `${role}@college.edu`,
+        password: "Password123",
+        role,
+        institution: "Engineering College",
+        department: "CSE",
+      });
+      expect(res.success).toBe(true);
+    }
+  });
+
+  it("validates laptop specs within sane bounds", () => {
+    const badRam = laptopSchema.safeParse({
+      title: "Test Laptop",
+      brand: "Dell",
+      model: "XPS",
+      processor: "Core i7",
+      ram_gb: 2048,
+      storage_gb: 512,
+      storage_type: "NVMe",
+      condition: "good",
+      listing_type: "lending",
+      description: "Great laptop for engineering labs.",
+      max_borrow_days: 60,
+      location: "Campus Block A",
+    });
+    expect(badRam.success).toBe(false);
+  });
+
+  it("requires clear purpose on borrow requests", () => {
+    const short = borrowRequestSchema.safeParse({
+      laptop_id: "1234",
+      purpose: "need it",
+      course_or_need: "CSE",
+      requested_days: 30,
+    });
+    expect(short.success).toBe(false);
+  });
+});

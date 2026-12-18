@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: 248 250 255;
+  --bg-surface: 255 255 255;
+  --bg-elevated: 241 245 255;
+  --text-primary: 15 23 42;
+  --text-muted: 71 85 105;
+  --border-color: 226 232 240;
+}
+
+.dark {
+  --bg-primary: 9 13 26;
+  --bg-surface: 15 23 42;
+  --bg-elevated: 24 35 61;
+  --text-primary: 248 250 252;
+  --text-muted: 148 163 184;
+  --border-color: 30 41 59;
+}
+
+* {
+  border-color: rgb(var(--border-color));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: rgb(var(--bg-primary));
+  color: rgb(var(--text-primary));
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+.gradient-brand {
+  background: linear-gradient(135deg, #2563eb 0%, #6366f1 50%, #9333ea 100%);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #9333ea 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .gradient-text {
+  background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 55%, #c084fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
