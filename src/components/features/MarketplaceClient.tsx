@@ -158,7 +158,7 @@ export function MarketplaceClient({
       </div>
 
       {/* AI Course Match Panel */}
-      <Card className="mb-6 border-accent-200 bg-gradient-to-r from-brand-50/70 via-surface to-accent-50/70 p-5 dark:border-accent-900 dark:from-brand-950/30 dark:to-accent-950/30">
+      <Card className="mb-6 border-accent-200 bg-gradient-to-r from-brand-50/70 via-surface to-accent-50/70 p-5 dark:border-accent-800/70 dark:from-brand-950/90 dark:via-surface dark:to-accent-950/90">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
           <div className="lg:w-1/3">
             <div className="flex items-center gap-2 text-sm font-bold text-foreground">

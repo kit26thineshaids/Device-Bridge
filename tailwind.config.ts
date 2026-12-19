@@ -27,6 +27,7 @@ const config: Config = {
           700: "#1e40af",
           800: "#1e3a8a",
           900: "#172554",
+          950: "#0b1430",
         },
         accent: {
           50: "#faf5ff",
@@ -39,11 +40,12 @@ const config: Config = {
           700: "#6b21a8",
           800: "#581c87",
           900: "#3b0764",
+          950: "#240640",
         },
       },
       fontFamily: {
-        sans: ["var(--font-plus-jakarta)", "system-ui", "sans-serif"],
-        mono: ["var(--font-jetbrains-mono)", "monospace"],
+        sans: ["system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
       },
       boxShadow: {
         glow: "0 10px 30px -10px rgba(37, 99, 235, 0.25), 0 4px 16px -6px rgba(147, 51, 234, 0.2)",
