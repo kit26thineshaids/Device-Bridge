@@ -7,30 +7,19 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const forceDemo = process.env.NEXT_PUBLIC_FORCE_DEMO_MODE === "true";
 
   const isProtected = PROTECTED_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix)
   );
 
-  // Demo Mode edge protection (cookie presence + basic role check; server routes re-verify HMAC & DB)
-  if (forceDemo || !supabaseUrl || !supabaseAnonKey) {
-    const demoCookie = request.cookies.get("dbp_demo_session")?.value;
-    if (isProtected && !demoCookie) {
+  // Fail closed if Supabase is not configured — never fall back to Demo Mode
+  if (!supabaseUrl || !supabaseAnonKey) {
+    if (isProtected) {
       const loginTarget = pathname.startsWith("/admin")
         ? "/auth/admin"
         : "/auth/student";
       return NextResponse.redirect(new URL(loginTarget, request.url));
     }
-
-    if (pathname.startsWith("/admin") && demoCookie) {
-      const parts = demoCookie.split(".");
-      const role = parts[1];
-      if (role !== "admin") {
-        return NextResponse.redirect(new URL("/unauthorized", request.url));
-      }
-    }
-
     return NextResponse.next();
   }
 

@@ -27,7 +27,6 @@ export interface NavbarProps {
 
 export function Navbar({
   profile,
-  isDemoMode = false,
   notificationSlot,
   onSignOut,
 }: NavbarProps) {
@@ -51,18 +50,12 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-surface/85 backdrop-blur-md dark:border-slate-800/80">
-      {isDemoMode && (
-        <div className="bg-gradient-to-r from-brand-600 via-indigo-600 to-accent-600 px-4 py-1.5 text-center text-xs font-medium text-white">
-          DEMO MODE ACTIVE — Running with local demo state &amp; mock Gemini moderation until Supabase &amp; Gemini API keys are configured in{" "}
-          <code className="rounded bg-white/20 px-1.5 py-0.5 font-mono">.env.local</code>.
-        </div>
-      )}
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-6 lg:gap-8">
           <Link href="/" className="shrink-0">
             <Logo />
           </Link>
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden items-center gap-1 lg:flex">
             {links.map((link) => {
               const active = pathname === link.href;
               return (
@@ -70,7 +63,7 @@ export function Navbar({
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "rounded-xl px-3.5 py-2 text-sm font-medium transition-colors",
+                    "whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium transition-colors",
                     active
                       ? "bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300"
                       : "text-muted hover:bg-slate-100 hover:text-foreground dark:hover:bg-slate-800/70"
@@ -100,32 +93,32 @@ export function Navbar({
           {notificationSlot}
 
           {profile ? (
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="hidden items-center gap-2 lg:flex">
               <Link href={dashboardHref}>
                 <Button size="sm" variant="secondary" leftIcon={<UserCheck className="h-4 w-4" />}>
                   Dashboard
                 </Button>
               </Link>
               <Link href="/profile">
-                <Badge variant="purple" className="cursor-pointer py-1.5 px-3">
+                <Badge variant="purple" className="cursor-pointer whitespace-nowrap px-3 py-1.5">
                   {profile.full_name.split(" ")[0]} ({profile.role})
                 </Badge>
               </Link>
               {onSignOut && (
-                <Button size="sm" variant="ghost" onClick={onSignOut}>
+                <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={onSignOut}>
                   Sign out
                 </Button>
               )}
             </div>
           ) : (
-            <div className="hidden items-center gap-2 md:flex">
+            <div className="hidden items-center gap-2 lg:flex">
               <Link href="/auth/student">
-                <Button size="sm" variant="outline">
+                <Button size="sm" variant="outline" className="whitespace-nowrap">
                   Sign in
                 </Button>
               </Link>
               <Link href="/auth/donor">
-                <Button size="sm" variant="purple" leftIcon={<ShieldCheck className="h-4 w-4" />}>
+                <Button size="sm" variant="purple" className="whitespace-nowrap" leftIcon={<ShieldCheck className="h-4 w-4" />}>
                   Donate / Lend
                 </Button>
               </Link>
@@ -136,7 +129,7 @@ export function Navbar({
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle menu"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-foreground md:hidden dark:border-slate-700"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-foreground lg:hidden dark:border-slate-700"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -144,7 +137,7 @@ export function Navbar({
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-surface px-4 py-4 md:hidden dark:border-slate-800">
+        <div className="border-t border-slate-200 bg-surface px-4 py-4 lg:hidden dark:border-slate-800">
           <div className="flex flex-col gap-2">
             {links.map((link) => (
               <Link

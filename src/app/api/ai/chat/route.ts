@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { chatMessageSchema } from "@/lib/validation/schemas";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { getCurrentSessionProfile } from "@/lib/auth/session";
+import { isGeminiConfigured } from "@/lib/env.server";
 import { enforceModeration, listMarketplaceLaptops } from "@/lib/data/platform";
 import { generateStudentChatReply } from "@/lib/ai/gemini";
 import { moderateContentWithGemini } from "@/lib/ai/moderation";
@@ -13,6 +14,13 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Chat rate limit reached. Please wait a minute." },
       { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
+
+  if (!isGeminiConfigured()) {
+    return NextResponse.json(
+      { error: "AI Assistant requires GEMINI_API_KEY to be configured on the server." },
+      { status: 503 }
     );
   }
 

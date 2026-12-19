@@ -4,7 +4,6 @@ import crypto from "node:crypto";
 import { isServerSupabaseConfigured } from "@/lib/env.server";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import {
-  getDemoPlatformStats,
   readDemoDb,
   writeDemoDb,
 } from "@/lib/demo/store";
@@ -61,8 +60,7 @@ async function resolveSignedImageUrl(
 
 export async function getPlatformStats(): Promise<PlatformStats> {
   if (!isServerSupabaseConfigured()) {
-    const db = readDemoDb();
-    return getDemoPlatformStats(db);
+    return { studentsSupported: 0, laptopsAvailable: 0, laptopsDonated: 0, successfulReturns: 0 };
   }
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { studentsSupported: 0, laptopsAvailable: 0, laptopsDonated: 0, successfulReturns: 0 };
@@ -88,27 +86,7 @@ export async function listMarketplaceLaptops(
   let items: Laptop[] = [];
 
   if (!isServerSupabaseConfigured()) {
-    const db = readDemoDb();
-    items = db.laptops
-      .filter((l) => l.status === "available" && l.moderation_status === "approved")
-      .map((l) => {
-        const owner = db.profiles.find((p) => p.id === l.owner_id);
-        return {
-          ...l,
-          image_url: l.image_path ? db.uploaded_images[l.image_path] ?? l.image_url : l.image_url,
-          owner: owner
-            ? {
-                id: owner.id,
-                full_name: owner.full_name,
-                role: owner.role,
-                is_verified: owner.is_verified,
-                institution: owner.institution,
-                department: owner.department,
-                e2ee_public_key: owner.e2ee_public_key,
-              }
-            : undefined,
-        };
-      });
+    return [];
   } else {
     const supabase = await createSupabaseServerClient();
     if (!supabase) return [];
@@ -157,25 +135,7 @@ export async function listMarketplaceLaptops(
 
 export async function getLaptopById(id: string): Promise<Laptop | null> {
   if (!isServerSupabaseConfigured()) {
-    const db = readDemoDb();
-    const l = db.laptops.find((item) => item.id === id);
-    if (!l) return null;
-    const owner = db.profiles.find((p) => p.id === l.owner_id);
-    return {
-      ...l,
-      image_url: l.image_path ? db.uploaded_images[l.image_path] ?? l.image_url : l.image_url,
-      owner: owner
-        ? {
-            id: owner.id,
-            full_name: owner.full_name,
-            role: owner.role,
-            is_verified: owner.is_verified,
-            institution: owner.institution,
-            department: owner.department,
-            e2ee_public_key: owner.e2ee_public_key,
-          }
-        : undefined,
-    };
+    return null;
   }
 
   const supabase = await createSupabaseServerClient();
@@ -196,14 +156,7 @@ export async function getLaptopById(id: string): Promise<Laptop | null> {
 
 export async function listOwnerLaptops(ownerId: string): Promise<Laptop[]> {
   if (!isServerSupabaseConfigured()) {
-    const db = readDemoDb();
-    return db.laptops
-      .filter((l) => l.owner_id === ownerId)
-      .map((l) => ({
-        ...l,
-        image_url: l.image_path ? db.uploaded_images[l.image_path] ?? l.image_url : l.image_url,
-      }))
-      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return [];
   }
 
   const supabase = await createSupabaseServerClient();

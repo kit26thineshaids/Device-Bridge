@@ -8,7 +8,6 @@ import {
   ArrowRight,
   GraduationCap,
   HeartHandshake,
-  KeyRound,
   MailCheck,
   ShieldAlert,
   UserCheck,
@@ -42,8 +41,8 @@ const ROLE_META: Record<
     subtitle:
       "Request free semester lending or donated laptops, track return deadlines, and chat securely.",
     badge: "Student Access",
-    demoEmail: "student@devicebridge.edu",
-    demoPass: "DemoPass123!",
+    demoEmail: "student@college.edu",
+    demoPass: "",
     icon: <GraduationCap className="h-6 w-6 text-brand-600" />,
     allowSignup: true,
   },
@@ -52,8 +51,8 @@ const ROLE_META: Record<
     subtitle:
       "List unused personal or corporate laptops for lending or permanent donation to verified students.",
     badge: "Donor / CSR",
-    demoEmail: "donor@devicebridge.edu",
-    demoPass: "DemoPass123!",
+    demoEmail: "donor@company.com",
+    demoPass: "",
     icon: <HeartHandshake className="h-6 w-6 text-accent-600" />,
     allowSignup: true,
   },
@@ -62,8 +61,8 @@ const ROLE_META: Record<
     subtitle:
       "Support juniors and department labs by lending unused laptops with clear semester tracking.",
     badge: "Faculty / Senior",
-    demoEmail: "faculty@devicebridge.edu",
-    demoPass: "DemoPass123!",
+    demoEmail: "faculty@college.edu",
+    demoPass: "",
     icon: <UserCheck className="h-6 w-6 text-indigo-600" />,
     allowSignup: true,
   },
@@ -72,14 +71,14 @@ const ROLE_META: Record<
     subtitle:
       "Governance console for user verification, AI moderation review, appeals, and compliance.",
     badge: "Restricted Admin Access",
-    demoEmail: "admin@devicebridge.edu",
-    demoPass: "AdminPass123!",
+    demoEmail: "admin@college.edu",
+    demoPass: "",
     icon: <ShieldAlert className="h-6 w-6 text-rose-600" />,
     allowSignup: false,
   },
 };
 
-export function AuthPortal({ portalRole, isDemoMode }: AuthPortalProps) {
+export function AuthPortal({ portalRole }: AuthPortalProps) {
   const meta = ROLE_META[portalRole];
   const router = useRouter();
   const { toast } = useToast();
@@ -389,29 +388,6 @@ export function AuthPortal({ portalRole, isDemoMode }: AuthPortalProps) {
           </form>
         )}
 
-        {isDemoMode && (
-          <div className="mt-6 rounded-xl border border-brand-200 bg-brand-50/60 p-3.5 text-xs dark:border-brand-900 dark:bg-brand-950/40">
-            <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 font-semibold text-brand-800 dark:text-brand-300">
-                <KeyRound className="h-3.5 w-3.5" /> Demo Account Quick-Fill
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("login");
-                  setEmail(meta.demoEmail);
-                  setPassword(meta.demoPass);
-                }}
-                className="rounded-lg bg-brand-600 px-2.5 py-1 font-semibold text-white hover:bg-brand-700"
-              >
-                Fill Credentials
-              </button>
-            </div>
-            <p className="mt-1.5 font-mono text-[11px] text-muted">
-              {meta.demoEmail} / {meta.demoPass}
-            </p>
-          </div>
-        )}
       </Card>
     </div>
   );

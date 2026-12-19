@@ -3,8 +3,6 @@ import { loginSchema } from "@/lib/validation/schemas";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { isServerSupabaseConfigured } from "@/lib/env.server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { readDemoDb, verifyPassword } from "@/lib/demo/store";
-import { setDemoSessionCookie } from "@/lib/auth/session";
 import type { Profile, UserRole } from "@/types/database";
 
 export async function POST(request: Request) {
@@ -32,29 +30,13 @@ export async function POST(request: Request) {
     const password = parsed.data.password;
 
     if (!isServerSupabaseConfigured()) {
-      const db = readDemoDb();
-      const authUser = db.users.find((u) => u.email.toLowerCase() === email);
-      if (!authUser || !verifyPassword(password, authUser.passwordHash)) {
-        return NextResponse.json(
-          { error: "Invalid email or password." },
-          { status: 401 }
-        );
-      }
-
-      const profile = db.profiles.find((p) => p.id === authUser.id);
-      if (!profile) {
-        return NextResponse.json({ error: "Profile not found." }, { status: 404 });
-      }
-
-      if (expectedRole && expectedRole === "admin" && profile.role !== "admin") {
-        return NextResponse.json(
-          { error: "Access denied: this portal is restricted to Administrators." },
-          { status: 403 }
-        );
-      }
-
-      await setDemoSessionCookie(profile.id, profile.role);
-      return NextResponse.json({ profile, demoMode: true });
+      return NextResponse.json(
+        {
+          error:
+            "Authentication requires Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY).",
+        },
+        { status: 503 }
+      );
     }
 
     const supabase = await createSupabaseServerClient();

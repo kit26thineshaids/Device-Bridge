@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { recommendationRequestSchema } from "@/lib/validation/schemas";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { listMarketplaceLaptops } from "@/lib/data/platform";
+import { isGeminiConfigured } from "@/lib/env.server";
 import { recommendLaptopsWithAI } from "@/lib/ai/gemini";
 import { moderateContentWithGemini } from "@/lib/ai/moderation";
 
@@ -12,6 +13,13 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Recommendation rate limit reached." },
       { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
+
+  if (!isGeminiConfigured()) {
+    return NextResponse.json(
+      { error: "AI Recommendations require GEMINI_API_KEY to be configured on the server." },
+      { status: 503 }
     );
   }
 

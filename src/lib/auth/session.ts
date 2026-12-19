@@ -4,7 +4,6 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { isServerSupabaseConfigured, serverEnv } from "@/lib/env.server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { readDemoDb } from "@/lib/demo/store";
 import type { Profile, UserRole } from "@/types/database";
 
 const DEMO_COOKIE_NAME = "dbp_demo_session";
@@ -68,19 +67,11 @@ export async function getCurrentSessionProfile(): Promise<{
   isDemoMode: boolean;
 }> {
   if (!isServerSupabaseConfigured()) {
-    const cookieStore = await cookies();
-    const token = cookieStore.get(DEMO_COOKIE_NAME)?.value;
-    const parsed = verifyDemoToken(token);
-    if (!parsed) {
-      return { profile: null, isDemoMode: true };
-    }
-    const db = readDemoDb();
-    const profile = db.profiles.find((p) => p.id === parsed.userId) ?? null;
-    return { profile, isDemoMode: true };
+    return { profile: null, isDemoMode: false };
   }
 
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return { profile: null, isDemoMode: true };
+  if (!supabase) return { profile: null, isDemoMode: false };
 
   const {
     data: { user },
