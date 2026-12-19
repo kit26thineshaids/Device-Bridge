@@ -56,7 +56,12 @@ export function Footer() {
             <ul className="mt-3 space-y-2.5 text-sm text-muted">
               <li className="flex items-start gap-2">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                <span>devicebridge@college.edu</span>
+                <a
+                  href="mailto:devicebridgekit@gmail.com"
+                  className="hover:text-brand-600"
+                >
+                  devicebridgekit@gmail.com
+                </a>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" />
