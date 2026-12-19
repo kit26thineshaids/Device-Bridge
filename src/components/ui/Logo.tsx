@@ -32,7 +32,7 @@ export function Logo({
             DEVICE BRIDGE
           </span>
           <span className="block text-[10px] font-semibold uppercase tracking-widest text-brand-600 dark:text-brand-400">
-            CSE &amp; AIDS
+            Platform
           </span>
         </div>
       )}

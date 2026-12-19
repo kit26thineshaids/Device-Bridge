@@ -356,14 +356,14 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
                 label="Department"
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                placeholder="e.g. CSE / AIDS"
+                placeholder="e.g. Computer Science"
               />
               {portalRole === "student" && (
                 <Input
                   label="Student Roll / ID"
                   value={studentId}
                   onChange={(e) => setStudentId(e.target.value)}
-                  placeholder="e.g. CSE-2025-108"
+                  placeholder="e.g. STU-2025-108"
                 />
               )}
             </div>

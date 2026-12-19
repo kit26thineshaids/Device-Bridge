@@ -6,7 +6,7 @@ import type { Laptop } from "@/types/database";
 
 const PLATFORM_FAQ_CONTEXT = `
 Device Bridge Platform Facts:
-- Built by DEVICE BRIDGE TEAM (Department of CSE & AIDS).
+- Built by DEVICE BRIDGE TEAM.
 - Supports UN SDG 10 (Reduced Inequalities) and SDG 12 (Responsible Consumption and Production).
 - Free for financially struggling college students: zero rental fees or deposits are allowed.
 - Lending listings have a return deadline (up to 365 days); Donation listings transfer permanently.

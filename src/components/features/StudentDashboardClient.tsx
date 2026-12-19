@@ -37,7 +37,7 @@ export function StudentDashboardClient({
   const [busyId, setBusyId] = useState<string | null>(null);
 
   // Recommender state
-  const [course, setCourse] = useState(profile.department ?? "CSE");
+  const [course, setCourse] = useState(profile.department ?? "");
   const [workload, setWorkload] = useState("Programming, VS Code, Docker, ML labs");
   const [recs, setRecs] = useState<
     Array<{ laptopId: string; matchReason: string; score: number; laptop: Laptop }>

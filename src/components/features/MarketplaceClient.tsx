@@ -171,7 +171,7 @@ export function MarketplaceClient({
           </div>
           <form onSubmit={runAiMatch} className="grid flex-1 gap-3 sm:grid-cols-3">
             <Input
-              placeholder="Course (e.g. B.Tech AIDS)"
+              placeholder="Course (e.g. B.Tech Engineering)"
               value={aiCourse}
               onChange={(e) => setAiCourse(e.target.value)}
               required
@@ -381,7 +381,7 @@ export function MarketplaceClient({
             required
             value={courseOrNeed}
             onChange={(e) => setCourseOrNeed(e.target.value)}
-            placeholder="e.g. B.Tech CSE — Operating Systems & Capstone"
+            placeholder="e.g. B.Tech — Operating Systems & Capstone"
           />
           {selectedLaptop?.listing_type === "lending" && (
             <Input

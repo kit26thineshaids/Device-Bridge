@@ -56,9 +56,9 @@ export default async function HomePage() {
   const testimonials = [
     {
       quote:
-        "Borrowing a ThinkPad for two semesters let me complete my CSE algorithms labs and build my final-year project without taking out a loan.",
+        "Borrowing a ThinkPad for two semesters let me complete my algorithms labs and build my final-year project without taking out a loan.",
       author: "Aarav Sharma",
-      role: "B.Tech CSE Undergraduate",
+      role: "B.Tech Undergraduate",
     },
     {
       quote:
@@ -68,9 +68,9 @@ export default async function HomePage() {
     },
     {
       quote:
-        "As faculty in CSE & AIDS, tracking semester lending, return reminders, and secure handovers in one transparent dashboard saves hours.",
+        "As faculty, tracking semester lending, return reminders, and secure handovers in one transparent dashboard saves hours.",
       author: "Dr. Meera Krishnan",
-      role: "Faculty Mentor, CSE & AIDS",
+      role: "Faculty Mentor",
     },
   ];
 

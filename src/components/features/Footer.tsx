@@ -16,7 +16,7 @@ export function Footer() {
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
               <ShieldCheck className="h-4 w-4" />
-              Team: DEVICE BRIDGE TEAM | Dept: CSE &amp; AIDS
+              Team: DEVICE BRIDGE TEAM
             </div>
           </div>
 
@@ -56,18 +56,18 @@ export function Footer() {
             <ul className="mt-3 space-y-2.5 text-sm text-muted">
               <li className="flex items-start gap-2">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                <span>devicebridge.cseaids@college.edu</span>
+                <span>devicebridge@college.edu</span>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" />
-                <span>Department of CSE &amp; AIDS, Innovation Block, Main Campus</span>
+                <span>Innovation Block, Main Campus</span>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-6 text-xs text-muted sm:flex-row dark:border-slate-800">
-          <p>&copy; {new Date().getFullYear()} Device Bridge Team (CSE &amp; AIDS). All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Device Bridge Team. All rights reserved.</p>
           <p>Zero-Fee Educational Equity &bull; SDG 10 &amp; SDG 12 &bull; AI-Moderated &amp; E2EE</p>
         </div>
       </div>

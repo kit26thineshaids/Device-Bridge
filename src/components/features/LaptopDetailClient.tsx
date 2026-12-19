@@ -237,7 +237,7 @@ export function LaptopDetailClient({
                   required
                   value={courseOrNeed}
                   onChange={(e) => setCourseOrNeed(e.target.value)}
-                  placeholder="e.g. B.Tech AIDS — Data Structures"
+                  placeholder="e.g. Undergraduate — Data Structures"
                 />
                 {laptop.listing_type === "lending" && (
                   <Input

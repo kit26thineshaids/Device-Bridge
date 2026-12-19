@@ -41,12 +41,12 @@ export default async function AboutPage() {
   return (
     <AppShell profile={profile} isDemoMode={isDemoMode}>
       <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
-        <Badge variant="purple">DEVICE BRIDGE TEAM &bull; Dept. of CSE &amp; AIDS</Badge>
+        <Badge variant="purple">DEVICE BRIDGE TEAM</Badge>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
           About Device Bridge Platform
         </h1>
         <p className="mt-4 text-base leading-relaxed text-muted">
-          Device Bridge Platform was engineered by the CSE &amp; AIDS team to eliminate hardware
+          Device Bridge Platform was engineered by the Device Bridge Team to eliminate hardware
           inequity on campus while keeping usable laptops out of landfills. Every workflow—from
           AI-checked listings to encrypted student-donor handover chat—is built for real-world
           safety, accountability, and transparency.

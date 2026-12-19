@@ -704,7 +704,7 @@ export function DonorDashboardClient({
               required
               value={form.location}
               onChange={(e) => setForm({ ...form, location: e.target.value })}
-              placeholder="CSE & AIDS Innovation Desk"
+              placeholder="Campus Innovation Desk"
             />
           </div>
 

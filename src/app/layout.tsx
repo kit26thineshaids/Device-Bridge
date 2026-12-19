@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s | Device Bridge Platform",
   },
   description:
-    "Connecting college students who need laptops with donors, faculty, seniors, and IT partners. Supporting SDG 10 & SDG 12. Built by Device Bridge Team (CSE & AIDS).",
+    "Connecting college students who need laptops with donors, faculty, seniors, and IT partners. Supporting SDG 10 & SDG 12. Built by Device Bridge Team.",
 };
 
 export default function RootLayout({

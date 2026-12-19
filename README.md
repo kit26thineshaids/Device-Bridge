@@ -1,7 +1,7 @@
 # Device Bridge Platform
 
 **Bridging the Laptop Access Gap for Every Student**  
-**Team:** DEVICE BRIDGE TEAM | **Department:** CSE and AIDS  
+**Team:** DEVICE BRIDGE TEAM  
 **UN SDG Alignment:** SDG 10 (Reduced Inequalities) & SDG 12 (Responsible Consumption and Production)
 
 ---
@@ -90,7 +90,7 @@ src/
 │   ├── admin/               # Admin Governance Console
 │   ├── marketplace/         # Marketplace catalog + [id] detail page
 │   ├── restrictions/        # Prohibited content, penalty ladder & Appeal form
-│   ├── about/               # Mission, CSE & AIDS team, security overview
+│   ├── about/               # Mission, team, security overview
 │   └── profile/             # Profile editor & E2EE key status
 ├── components/
 │   ├── ui/                  # Button, Card, Modal, Input, Badge, Table, Toast, Sidebar, Navbar, EmptyState, Skeleton
