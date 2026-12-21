@@ -3,21 +3,23 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: 248 250 255;
+  --bg-primary: 244 247 251;
   --bg-surface: 255 255 255;
-  --bg-elevated: 241 245 255;
-  --text-primary: 15 23 42;
+  --bg-elevated: 234 241 248;
+  --text-primary: 12 18 28;
   --text-muted: 71 85 105;
-  --border-color: 226 232 240;
+  --border-color: 213 223 236;
+  --grid-line: rgba(14, 165, 233, 0.08);
 }
 
 .dark {
-  --bg-primary: 9 13 26;
-  --bg-surface: 15 23 42;
-  --bg-elevated: 24 35 61;
-  --text-primary: 248 250 252;
+  --bg-primary: 6 9 15;
+  --bg-surface: 11 17 27;
+  --bg-elevated: 17 26 40;
+  --text-primary: 241 245 249;
   --text-muted: 148 163 184;
   --border-color: 30 41 59;
+  --grid-line: rgba(56, 189, 248, 0.07);
 }
 
 * {
@@ -34,18 +36,25 @@ body {
   font-feature-settings: "rlig" 1, "calt" 1;
 }
 
+.computer-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
 .gradient-brand {
-  background: linear-gradient(135deg, #2563eb 0%, #6366f1 50%, #9333ea 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 50%, #06b6d4 100%);
 }
 
 .gradient-text {
-  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #9333ea 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #0891b2 55%, #10b981 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .dark .gradient-text {
-  background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 55%, #c084fc 100%);
+  background: linear-gradient(135deg, #38bdf8 0%, #22d3ee 55%, #34d399 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

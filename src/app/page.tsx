@@ -8,10 +8,11 @@ import {
   HeartHandshake,
   Laptop,
   Lock,
+  Monitor,
   Recycle,
   Scale,
   ShieldCheck,
-  Sparkles,
+  Terminal,
 } from "lucide-react";
 import { getCurrentSessionProfile } from "@/lib/auth/session";
 import { getPlatformStats, listMarketplaceLaptops } from "@/lib/data/platform";
@@ -44,7 +45,7 @@ export default async function HomePage() {
     {
       label: "Laptops Donated",
       value: stats.laptopsDonated,
-      icon: <HeartHandshake className="h-5 w-5 text-indigo-600" />,
+      icon: <HeartHandshake className="h-5 w-5 text-brand-500" />,
     },
     {
       label: "Successful Returns",
@@ -53,36 +54,17 @@ export default async function HomePage() {
     },
   ];
 
-  const testimonials = [
-    {
-      quote:
-        "Borrowing a ThinkPad for two semesters let me complete my algorithms labs and build my final-year project without taking out a loan.",
-      author: "Aarav Sharma",
-      role: "B.Tech Undergraduate",
-    },
-    {
-      quote:
-        "Our IT team had 14 retired laptops sitting in storage. Device Bridge verified every student request and gave our hardware a meaningful second life.",
-      author: "TechForward Alumni CSR",
-      role: "Corporate & Alumni Donor",
-    },
-    {
-      quote:
-        "As faculty, tracking semester lending, return reminders, and secure handovers in one transparent dashboard saves hours.",
-      author: "Dr. Meera Krishnan",
-      role: "Faculty Mentor",
-    },
-  ];
-
   return (
     <AppShell profile={profile} isDemoMode={isDemoMode}>
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-brand-50/70 via-background to-background dark:border-slate-800 dark:from-brand-950/30">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <section className="computer-grid relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-brand-50/70 via-background to-background dark:border-slate-800 dark:from-brand-950/50">
+        <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-brand-500/10 blur-3xl dark:bg-brand-500/15" />
+        <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-accent-500/10 blur-3xl dark:bg-accent-400/15" />
+        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <Badge variant="purple" className="mb-4 px-3 py-1">
-                <Sparkles className="h-3.5 w-3.5" /> SDG 10 &amp; SDG 12 Campus Initiative
+              <Badge variant="blue" className="mb-4 px-3 py-1 font-mono text-[11px] uppercase tracking-wider">
+                <Monitor className="h-3.5 w-3.5" /> SDG 10 &amp; SDG 12 &bull; Computer Access Network
               </Badge>
               <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
                 Bridging the Laptop Access Gap for{" "}
@@ -133,40 +115,61 @@ export default async function HomePage() {
             </div>
 
             <div className="lg:col-span-5">
-              <Card className="relative overflow-hidden border-brand-200/80 bg-surface/95 p-6 shadow-glow dark:border-brand-900">
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">
-                    Live Catalog Preview
-                  </span>
-                  <Badge variant="green">{stats.laptopsAvailable} Available Now</Badge>
+              <Card padding="none" className="relative overflow-hidden border-brand-200/80 bg-surface/95 shadow-glow dark:border-brand-800/70">
+                <div className="flex items-center justify-between border-b border-slate-200 bg-surface-elevated px-4 py-2.5 dark:border-slate-800">
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-400/90" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400/90" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/90" />
+                    <span className="ml-2 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-muted">
+                      <Terminal className="h-3 w-3 text-brand-500" />
+                      hardware-catalog --live
+                    </span>
+                  </div>
+                  <Badge variant="green" className="font-mono text-[10px]">
+                    {stats.laptopsAvailable} ONLINE
+                  </Badge>
                 </div>
-                <div className="space-y-3">
-                  {featured.slice(0, 3).map((item) => (
-                    <Link
-                      key={item.id}
-                      href={`/marketplace/${item.id}`}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 p-3 transition-colors hover:border-brand-400 hover:bg-surface-elevated dark:border-slate-800"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-foreground">
-                          {item.brand} {item.model}
-                        </p>
-                        <p className="truncate text-xs text-muted">
-                          {item.processor} &bull; {item.ram_gb}GB RAM &bull; {item.storage_gb}GB{" "}
-                          {item.storage_type}
+
+                <div className="p-5">
+                  <div className="space-y-3">
+                    {featured.length > 0 ? (
+                      featured.slice(0, 3).map((item) => (
+                        <Link
+                          key={item.id}
+                          href={`/marketplace/${item.id}`}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 p-3 transition-colors hover:border-brand-400 hover:bg-surface-elevated dark:border-slate-800"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-foreground">
+                              {item.brand} {item.model}
+                            </p>
+                            <p className="truncate font-mono text-[11px] text-muted">
+                              {item.processor} &bull; {item.ram_gb}GB &bull; {item.storage_gb}GB{" "}
+                              {item.storage_type}
+                            </p>
+                          </div>
+                          <Badge variant={item.listing_type === "donation" ? "purple" : "blue"}>
+                            {item.listing_type === "donation" ? "Donation" : "Lending"}
+                          </Badge>
+                        </Link>
+                      ))
+                    ) : (
+                      <div className="rounded-xl border border-dashed border-slate-300 bg-surface-elevated/60 p-4 font-mono text-xs text-muted dark:border-slate-700">
+                        <p className="text-brand-600 dark:text-brand-400">$ status --inventory</p>
+                        <p className="mt-1">Ready for verified donor &amp; faculty laptop listings.</p>
+                        <p className="mt-1 text-emerald-600 dark:text-emerald-400">
+                          security: RLS + E2EE + AI_MODERATION [ACTIVE]
                         </p>
                       </div>
-                      <Badge variant={item.listing_type === "donation" ? "purple" : "blue"}>
-                        {item.listing_type === "donation" ? "Donation" : "Lending"}
-                      </Badge>
-                    </Link>
-                  ))}
+                    )}
+                  </div>
+                  <Link href="/marketplace" className="mt-4 block">
+                    <Button variant="secondary" className="w-full" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                      Explore Full Marketplace
+                    </Button>
+                  </Link>
                 </div>
-                <Link href="/marketplace" className="mt-4 block">
-                  <Button variant="secondary" className="w-full" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                    Explore Full Marketplace
-                  </Button>
-                </Link>
               </Card>
             </div>
           </div>
@@ -232,37 +235,6 @@ export default async function HomePage() {
               campus e-waste through structured lending cycles, return countdowns, and audit logs.
             </p>
           </Card>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <Badge variant="purple">Community Impact</Badge>
-            <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
-              Voices Across Campus &amp; Partners
-            </h2>
-          </div>
-          <Link href="/auth/student">
-            <Button variant="outline" size="sm">
-              Join the Community
-            </Button>
-          </Link>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-3">
-          {testimonials.map((t) => (
-            <Card key={t.author} hoverable className="flex flex-col justify-between p-6">
-              <p className="text-sm leading-relaxed text-foreground">
-                &ldquo;{t.quote}&rdquo;
-              </p>
-              <div className="mt-5 border-t border-slate-200 pt-4 dark:border-slate-800">
-                <p className="text-sm font-semibold text-foreground">{t.author}</p>
-                <p className="text-xs text-muted">{t.role}</p>
-              </div>
-            </Card>
-          ))}
         </div>
       </section>
 

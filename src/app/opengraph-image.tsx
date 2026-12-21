@@ -18,7 +18,7 @@ export default function OpenGraphImage() {
           justifyContent: "space-between",
           padding: "72px",
           background:
-            "linear-gradient(135deg, #0b1430 0%, #172554 45%, #3b0764 100%)",
+            "linear-gradient(135deg, #06090f 0%, #082032 50%, #0e7490 100%)",
           color: "#f8fafc",
           fontFamily: "system-ui, sans-serif",
         }}
@@ -29,7 +29,7 @@ export default function OpenGraphImage() {
               width: "56px",
               height: "56px",
               borderRadius: "14px",
-              background: "linear-gradient(135deg, #2563eb, #9333ea)",
+              background: "linear-gradient(135deg, #0284c7, #06b6d4)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -67,7 +67,7 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             fontSize: "22px",
-            color: "#93c5fd",
+            color: "#7dd3fc",
           }}
         >
           <span>SDG 10 &amp; SDG 12 &bull; AI-Moderated &amp; E2EE</span>
