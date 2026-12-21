@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import React from "react";
 import { Ban, Bot, Scale, ShieldAlert } from "lucide-react";
 import { getCurrentSessionProfile } from "@/lib/auth/session";
@@ -8,6 +9,13 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Safety, Restrictions & Appeals",
+  description:
+    "Platform safety rules, prohibited content policy, AI moderation pipeline, penalty ladder, and appeal process for Device Bridge Platform.",
+  alternates: { canonical: "/restrictions" },
+};
 
 export default async function RestrictionsPage() {
   const { profile, isDemoMode } = await getCurrentSessionProfile();

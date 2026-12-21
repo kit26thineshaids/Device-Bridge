@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { CheckCircle2, Cpu, Lock, ShieldCheck, Users } from "lucide-react";
@@ -7,6 +8,13 @@ import { Footer } from "@/components/features/Footer";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+
+export const metadata: Metadata = {
+  title: "About",
+  description:
+    "Learn how Device Bridge Platform connects college students with free laptops through donors, faculty, and IT partners with RLS security, AI moderation, and end-to-end encryption.",
+  alternates: { canonical: "/about" },
+};
 
 export default async function AboutPage() {
   const { profile, isDemoMode } = await getCurrentSessionProfile();
