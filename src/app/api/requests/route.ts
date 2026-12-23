@@ -17,6 +17,12 @@ export async function POST(request: Request) {
   if (!profile) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (profile.role === "student" && !profile.is_verified) {
+    return NextResponse.json(
+      { error: "Your student account must be approved by an admin before requesting a laptop." },
+      { status: 403 }
+    );
+  }
 
   try {
     const body = await request.json();

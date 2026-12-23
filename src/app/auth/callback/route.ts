@@ -24,9 +24,14 @@ export async function GET(request: Request) {
         if (user) {
           const { data: profile } = await supabase
             .from("profiles")
-            .select("role")
+            .select("role, is_verified")
             .eq("id", user.id)
             .single();
+
+          if (profile?.role === "student" && !profile?.is_verified) {
+            await supabase.auth.signOut();
+            return NextResponse.redirect(`${origin}/auth/student?pending=approval`);
+          }
 
           const dest =
             profile?.role === "admin"

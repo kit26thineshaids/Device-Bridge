@@ -18,6 +18,9 @@ export default async function StudentDashboardPage() {
   if (profile.role === "donor" || profile.role === "faculty_senior") {
     redirect("/dashboard/donor");
   }
+  if (profile.role === "student" && !profile.is_verified) {
+    redirect("/auth/student?pending=approval");
+  }
 
   const requests = await listRequestsForUser(profile);
 

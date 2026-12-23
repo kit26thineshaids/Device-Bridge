@@ -1056,7 +1056,7 @@ export async function getAdminOverviewData() {
     };
   }
 
-  const admin = createSupabaseAdminClient();
+  const admin = createSupabaseAdminClient() ?? (await createSupabaseServerClient());
   if (!admin) {
     return {
       profiles: [] as Profile[],
@@ -1293,7 +1293,7 @@ export async function adminUpdateUserStatus(params: {
     return user;
   }
 
-  const admin = createSupabaseAdminClient();
+  const admin = createSupabaseAdminClient() ?? (await createSupabaseServerClient());
   if (!admin) return null;
   const patch: Record<string, unknown> = {};
   if (params.isVerified !== undefined) patch.is_verified = params.isVerified;
@@ -1327,7 +1327,7 @@ export async function adminUpdateLaptopStatus(params: {
     writeDemoDb(db);
     return laptop;
   }
-  const admin = createSupabaseAdminClient();
+  const admin = createSupabaseAdminClient() ?? (await createSupabaseServerClient());
   if (!admin) return null;
   const patch: Record<string, unknown> = { status: params.status };
   if (params.moderationStatus) patch.moderation_status = params.moderationStatus;

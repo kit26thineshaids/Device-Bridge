@@ -3,6 +3,7 @@ import { registerSchema } from "@/lib/validation/schemas";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { isServerSupabaseConfigured } from "@/lib/env.server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { notifyAdmins } from "@/lib/data/platform";
 import { sanitizeText } from "@/lib/utils";
 
 export async function POST(request: Request) {
@@ -90,9 +91,31 @@ export async function POST(request: Request) {
       );
     }
 
+    if (role === "student") {
+      if (data.session) {
+        await supabase.auth.signOut();
+      }
+      try {
+        await notifyAdmins(
+          "New Student Pending Approval",
+          `${sanitizeText(fullName)} (${cleanEmail}) registered as a student and is waiting for admin approval.`,
+          "/admin"
+        );
+      } catch {
+        // Non-fatal if service role notification client is unavailable
+      }
+      return NextResponse.json({
+        user: data.user,
+        requiresEmailVerification: !data.session,
+        pendingAdminApproval: true,
+        demoMode: false,
+      });
+    }
+
     return NextResponse.json({
       user: data.user,
       requiresEmailVerification: !data.session,
+      pendingAdminApproval: false,
       demoMode: false,
     });
   } catch {

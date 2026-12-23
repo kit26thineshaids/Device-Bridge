@@ -276,55 +276,79 @@ export function AdminDashboardClient({
       )}
 
       {tab === "users" && (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>User</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Verified</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.profiles.map((u) => (
-              <TableRow key={u.id}>
-                <TableCell>
-                  <p className="font-semibold text-foreground">{u.full_name}</p>
-                  <p className="text-xs text-muted">{u.email}</p>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="blue">{u.role}</Badge>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={u.is_verified ? "green" : "amber"}>
-                    {u.is_verified ? "Verified" : "Unverified"}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={u.restriction_status === "active" ? "green" : "red"}>
-                    {u.restriction_status.replace(/_/g, " ")}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() =>
-                        runAction(
-                          {
-                            type: "verify_user",
-                            userId: u.id,
-                            isVerified: !u.is_verified,
-                          },
-                          u.is_verified ? "Verification removed" : "User verified"
-                        )
-                      }
-                    >
-                      {u.is_verified ? "Unverify" : "Verify"}
-                    </Button>
+        <div className="space-y-4">
+          {data.profiles.some((u) => u.role === "student" && !u.is_verified) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+              <span className="font-semibold">
+                {data.profiles.filter((u) => u.role === "student" && !u.is_verified).length}{" "}
+                student account(s) waiting for your approval before they can sign in.
+              </span>
+              <span className="text-xs">Click &ldquo;Approve Student&rdquo; below to grant access.</span>
+            </div>
+          )}
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>User</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Approval</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.profiles.map((u) => {
+                const isPendingStudent = u.role === "student" && !u.is_verified;
+                return (
+                  <TableRow key={u.id}>
+                    <TableCell>
+                      <p className="font-semibold text-foreground">{u.full_name}</p>
+                      <p className="text-xs text-muted">{u.email}</p>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="blue">{u.role}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={u.is_verified ? "green" : "amber"}>
+                        {u.is_verified
+                          ? "Approved"
+                          : isPendingStudent
+                            ? "Pending Approval"
+                            : "Unverified"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={u.restriction_status === "active" ? "green" : "red"}>
+                        {u.restriction_status.replace(/_/g, " ")}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant={isPendingStudent ? "primary" : "outline"}
+                          disabled={busy}
+                          onClick={() =>
+                            runAction(
+                              {
+                                type: "verify_user",
+                                userId: u.id,
+                                isVerified: !u.is_verified,
+                              },
+                              u.is_verified
+                                ? "Approval removed"
+                                : isPendingStudent
+                                  ? "Student approved!"
+                                  : "User verified"
+                            )
+                          }
+                        >
+                          {u.is_verified
+                            ? "Revoke"
+                            : isPendingStudent
+                              ? "Approve Student"
+                              : "Verify"}
+                        </Button>
                     {u.role !== "admin" && (
                       <Button
                         size="sm"
@@ -356,9 +380,11 @@ export function AdminDashboardClient({
                   </div>
                 </TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
       )}
 
       {tab === "inventory" && (

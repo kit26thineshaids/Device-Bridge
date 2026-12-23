@@ -74,6 +74,17 @@ export async function POST(request: Request) {
       );
     }
 
+    if (profile.role === "student" && !profile.is_verified) {
+      await supabase.auth.signOut();
+      return NextResponse.json(
+        {
+          error:
+            "Your student account is pending admin approval. Please wait until an administrator approves your account before signing in.",
+        },
+        { status: 403 }
+      );
+    }
+
     return NextResponse.json({ profile: profile as Profile, demoMode: false });
   } catch {
     return NextResponse.json({ error: "Invalid login payload." }, { status: 400 });

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -87,6 +87,15 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [verifyNotice, setVerifyNotice] = useState(false);
+  const [pendingApprovalNotice, setPendingApprovalNotice] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("pending") === "approval") {
+      setPendingApprovalNotice(true);
+    }
+  }, []);
 
   // Login fields
   const [email, setEmail] = useState("");
@@ -160,6 +169,7 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
       const data = (await res.json()) as {
         error?: string;
         requiresEmailVerification?: boolean;
+        pendingAdminApproval?: boolean;
       };
 
       if (!res.ok) {
@@ -167,7 +177,17 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
         return;
       }
 
-      if (data.requiresEmailVerification) {
+      if (data.pendingAdminApproval) {
+        setPendingApprovalNotice(true);
+        setVerifyNotice(Boolean(data.requiresEmailVerification));
+        toast({
+          type: "info",
+          title: "Pending admin approval",
+          description: data.requiresEmailVerification
+            ? "Verify your email and wait for an admin to approve your student account."
+            : "Your student account is submitted. You can sign in once an admin approves it.",
+        });
+      } else if (data.requiresEmailVerification) {
         setVerifyNotice(true);
         toast({
           type: "info",
@@ -270,7 +290,38 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
           </div>
         )}
 
-        {verifyNotice ? (
+        {pendingApprovalNotice ? (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center dark:border-amber-800 dark:bg-amber-950/40">
+            <MailCheck className="mx-auto h-10 w-10 text-amber-600 dark:text-amber-400" />
+            <h2 className="mt-3 text-base font-bold text-foreground">
+              Waiting for Admin Approval
+            </h2>
+            <p className="mt-1.5 text-sm text-muted">
+              {verifyNotice && email ? (
+                <>
+                  We sent a confirmation link to <strong>{email}</strong>. After verifying your email, an administrator must approve your student account before you can sign in.
+                </>
+              ) : (
+                <>
+                  Your student account has been submitted and is pending administrator approval. You will be able to sign in once an admin approves your account.
+                </>
+              )}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-4"
+              onClick={() => {
+                setPendingApprovalNotice(false);
+                setVerifyNotice(false);
+                setMode("login");
+              }}
+            >
+              Back to Sign In
+            </Button>
+          </div>
+        ) : verifyNotice ? (
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center dark:border-emerald-800 dark:bg-emerald-950/40">
             <MailCheck className="mx-auto h-10 w-10 text-emerald-600" />
             <h2 className="mt-3 text-base font-bold text-foreground">
