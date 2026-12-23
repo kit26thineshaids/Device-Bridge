@@ -7,7 +7,7 @@ import type { Profile, UserRole } from "@/types/database";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`auth-login:${ip}`, 40, 5 * 60 * 1000);
+  const rl = checkRateLimit(`auth-login:${ip}`, 200, 5 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many login attempts. Please wait a few minutes." },
