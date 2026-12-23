@@ -425,8 +425,8 @@ export async function createLaptopListing(params: {
     image_mime?: "image/jpeg" | "image/png" | "image/webp" | null;
   };
 }): Promise<{ laptop?: Laptop; blockedReason?: string; severity?: ViolationSeverity }> {
-  if (!["donor", "faculty_senior", "admin"].includes(params.user.role)) {
-    return { blockedReason: "Only Donors, Faculty/Seniors, or Admins can list laptops." };
+  if (params.user.role !== "donor") {
+    return { blockedReason: "Only Donor accounts can list or give laptops." };
   }
   if (isBlockedProfile(params.user)) {
     return {
@@ -485,7 +485,7 @@ export async function createLaptopListing(params: {
       storage_type: params.payload.storage_type,
       condition: params.payload.condition,
       listing_type: params.payload.listing_type,
-      status: "available",
+      status: "pending_review",
       description: sanitizeText(params.payload.description),
       image_path: imagePath,
       image_url:
@@ -494,7 +494,7 @@ export async function createLaptopListing(params: {
       max_borrow_days:
         params.payload.listing_type === "donation" ? 0 : params.payload.max_borrow_days,
       location: sanitizeText(params.payload.location),
-      moderation_status: "approved",
+      moderation_status: "pending",
       created_at: now,
       updated_at: now,
     };
@@ -536,19 +536,29 @@ export async function createLaptopListing(params: {
       storage_type: params.payload.storage_type,
       condition: params.payload.condition,
       listing_type: params.payload.listing_type,
-      status: "available",
+      status: "pending_review",
       description: sanitizeText(params.payload.description),
       image_path: imagePath,
       max_borrow_days:
         params.payload.listing_type === "donation" ? 0 : params.payload.max_borrow_days,
       location: sanitizeText(params.payload.location),
-      moderation_status: "approved",
+      moderation_status: "pending",
     })
     .select("*")
     .single();
 
   if (error || !data) {
     return { blockedReason: error?.message ?? "Failed to create listing." };
+  }
+
+  try {
+    await notifyAdmins(
+      "New Donor Laptop Pending Approval",
+      `${params.user.full_name} submitted "${sanitizeText(params.payload.title)}" (${sanitizeText(params.payload.brand)} ${sanitizeText(params.payload.model)}) for admin review.`,
+      "/admin"
+    );
+  } catch {
+    // Non-fatal if service role notification client is unavailable
   }
 
   const created = data as Laptop;

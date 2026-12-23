@@ -389,6 +389,15 @@ export function AdminDashboardClient({
 
       {tab === "inventory" && (
         <div className="space-y-6">
+          {data.laptops.some((l) => l.status === "pending_review") && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+              <span className="font-semibold">
+                {data.laptops.filter((l) => l.status === "pending_review").length}{" "}
+                donor laptop listing(s) waiting for admin approval before appearing in the Marketplace.
+              </span>
+              <span className="text-xs">Click &ldquo;Approve Listing&rdquo; below to publish.</span>
+            </div>
+          )}
           {overdueRequests.length > 0 && (
             <Card className="border-rose-300 bg-rose-50/70 p-4 dark:border-rose-900 dark:bg-rose-950/30">
               <p className="text-sm font-bold text-rose-700 dark:text-rose-300">
@@ -407,65 +416,68 @@ export function AdminDashboardClient({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.laptops.map((l) => (
-                <TableRow key={l.id}>
-                  <TableCell>
-                    <p className="font-semibold text-foreground">{l.title}</p>
-                    <p className="text-xs text-muted">
-                      {l.brand} {l.model}
-                    </p>
-                  </TableCell>
-                  <TableCell className="text-xs text-muted">
-                    {l.processor} &bull; {l.ram_gb}GB &bull; {l.storage_gb}GB
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="purple">{l.listing_type}</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={l.status === "available" ? "green" : "amber"}>
-                      {l.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          runAction(
-                            {
-                              type: "laptop_status",
-                              laptopId: l.id,
-                              status: "available",
-                              moderationStatus: "approved",
-                            },
-                            "Listing approved"
-                          )
-                        }
-                      >
-                        Approve
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        onClick={() =>
-                          runAction(
-                            {
-                              type: "laptop_status",
-                              laptopId: l.id,
-                              status: "rejected",
-                              moderationStatus: "flagged",
-                            },
-                            "Listing rejected"
-                          )
-                        }
-                      >
-                        Reject
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {data.laptops.map((l) => {
+                const isPending = l.status === "pending_review";
+                return (
+                  <TableRow key={l.id}>
+                    <TableCell>
+                      <p className="font-semibold text-foreground">{l.title}</p>
+                      <p className="text-xs text-muted">
+                        {l.brand} {l.model}
+                      </p>
+                    </TableCell>
+                    <TableCell className="text-xs text-muted">
+                      {l.processor} &bull; {l.ram_gb}GB &bull; {l.storage_gb}GB
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="purple">{l.listing_type}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={l.status === "available" ? "green" : isPending ? "amber" : "default"}>
+                        {isPending ? "Pending Approval" : l.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant={isPending ? "primary" : "outline"}
+                          onClick={() =>
+                            runAction(
+                              {
+                                type: "laptop_status",
+                                laptopId: l.id,
+                                status: "available",
+                                moderationStatus: "approved",
+                              },
+                              "Listing approved & published"
+                            )
+                          }
+                        >
+                          {isPending ? "Approve Listing" : "Approve"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          onClick={() =>
+                            runAction(
+                              {
+                                type: "laptop_status",
+                                laptopId: l.id,
+                                status: "rejected",
+                                moderationStatus: "flagged",
+                              },
+                              "Listing rejected"
+                            )
+                          }
+                        >
+                          Reject
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </div>

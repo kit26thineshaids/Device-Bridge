@@ -184,7 +184,12 @@ export function DonorDashboardClient({
 
       toast({
         type: "success",
-        title: editingId ? "Listing updated" : "Listing published to Marketplace!",
+        title: editingId
+          ? "Listing updated"
+          : "Submitted for admin approval!",
+        description: editingId
+          ? undefined
+          : "Your laptop will appear in the Marketplace once an administrator approves it.",
       });
       setModalOpen(false);
       await refreshAll();
@@ -261,9 +266,11 @@ export function DonorDashboardClient({
             },
           ]}
           footer={
-            <Button className="w-full" variant="purple" onClick={openCreateModal} leftIcon={<Plus className="h-4 w-4" />}>
-              Add Laptop
-            </Button>
+            profile.role === "donor" ? (
+              <Button className="w-full" variant="purple" onClick={openCreateModal} leftIcon={<Plus className="h-4 w-4" />}>
+                Add Laptop
+              </Button>
+            ) : null
           }
         />
 
@@ -271,15 +278,19 @@ export function DonorDashboardClient({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-2xl font-extrabold text-foreground">
-                Donor &amp; Faculty Dashboard
+                {profile.role === "donor" ? "Donor Dashboard" : "Faculty Dashboard"}
               </h1>
               <p className="text-sm text-muted">
-                Manage laptop listings, review student requests, and coordinate E2EE handovers.
+                {profile.role === "donor"
+                  ? "Submit laptops for admin approval, review student requests, and coordinate E2EE handovers."
+                  : "Only Donor accounts can list or give laptops. You can track existing requests and handovers here."}
               </p>
             </div>
-            <Button variant="purple" onClick={openCreateModal} leftIcon={<Plus className="h-4 w-4" />}>
-              List New Laptop
-            </Button>
+            {profile.role === "donor" && (
+              <Button variant="purple" onClick={openCreateModal} leftIcon={<Plus className="h-4 w-4" />}>
+                List New Laptop
+              </Button>
+            )}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">

@@ -46,6 +46,12 @@ export async function POST(request: Request) {
   if (!profile) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (profile.role !== "donor") {
+    return NextResponse.json(
+      { error: "Only Donor accounts can list or give laptops." },
+      { status: 403 }
+    );
+  }
 
   try {
     const body = await request.json();
