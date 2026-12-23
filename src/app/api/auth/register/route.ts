@@ -44,44 +44,50 @@ export async function POST(request: Request) {
       studentId,
       staffIdCardBase64,
       staffIdCardMime,
+      studentIdCardBase64,
+      studentIdCardMime,
     } = parsed.data;
     const cleanEmail = email.toLowerCase();
 
-    async function uploadStaffIdCard(
+    async function uploadIdCard(
       client: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>,
       userId: string
     ): Promise<string | null> {
-      if (role !== "faculty_senior" || !staffIdCardBase64 || !staffIdCardMime) {
-        return null;
-      }
+      const isFaculty = role === "faculty_senior";
+      const isStudent = role === "student";
+      const base64 = isFaculty ? staffIdCardBase64 : isStudent ? studentIdCardBase64 : null;
+      const mime = isFaculty ? staffIdCardMime : isStudent ? studentIdCardMime : null;
+      if (!base64 || !mime) return null;
+
+      const bucket = isFaculty ? "staff-id-cards" : "student-id-cards";
+      const column = isFaculty ? "staff_id_card_path" : "student_id_card_path";
+      const label = isFaculty ? "Staff ID card" : "Student ID card";
       const ext =
-        staffIdCardMime === "image/png"
+        mime === "image/png"
           ? "png"
-          : staffIdCardMime === "image/webp"
+          : mime === "image/webp"
             ? "webp"
-            : staffIdCardMime === "application/pdf"
+            : mime === "application/pdf"
               ? "pdf"
               : "jpg";
-      const filePath = `${userId}/staff-id.${ext}`;
-      const base64Clean = staffIdCardBase64.includes(",")
-        ? staffIdCardBase64.split(",")[1]
-        : staffIdCardBase64;
+      const filePath = `${userId}/${isFaculty ? "staff-id" : "student-id"}.${ext}`;
+      const base64Clean = base64.includes(",") ? base64.split(",")[1] : base64;
       const buffer = Buffer.from(base64Clean, "base64");
       if (buffer.byteLength > 5 * 1024 * 1024) {
-        throw new Error("Staff ID card file must be 5 MB or smaller.");
+        throw new Error(`${label} file must be 5 MB or smaller.`);
       }
       const { error: uploadErr } = await client.storage
-        .from("staff-id-cards")
+        .from(bucket)
         .upload(filePath, buffer, {
-          contentType: staffIdCardMime,
+          contentType: mime,
           upsert: true,
         });
       if (uploadErr) {
-        throw new Error(`Staff ID card upload failed: ${uploadErr.message}`);
+        throw new Error(`${label} upload failed: ${uploadErr.message}`);
       }
       await client
         .from("profiles")
-        .update({ staff_id_card_path: filePath })
+        .update({ [column]: filePath })
         .eq("id", userId);
       return filePath;
     }
@@ -147,6 +153,16 @@ export async function POST(request: Request) {
       }
 
       if (role === "student") {
+        if (created.user?.id) {
+          try {
+            await uploadIdCard(adminClient, created.user.id);
+          } catch (uploadErr) {
+            return NextResponse.json(
+              { error: uploadErr instanceof Error ? uploadErr.message : "Student ID upload failed." },
+              { status: 400 }
+            );
+          }
+        }
         try {
           await notifyAdmins(
             "New Student Pending Approval",
@@ -166,7 +182,7 @@ export async function POST(request: Request) {
 
       if (role === "faculty_senior" && created.user?.id) {
         try {
-          await uploadStaffIdCard(adminClient, created.user.id);
+          await uploadIdCard(adminClient, created.user.id);
         } catch (uploadErr) {
           return NextResponse.json(
             { error: uploadErr instanceof Error ? uploadErr.message : "Staff ID upload failed." },
@@ -220,6 +236,17 @@ export async function POST(request: Request) {
     }
 
     if (role === "student") {
+      if (data.user?.id && data.session) {
+        try {
+          await uploadIdCard(supabase, data.user.id);
+        } catch (uploadErr) {
+          await supabase.auth.signOut();
+          return NextResponse.json(
+            { error: uploadErr instanceof Error ? uploadErr.message : "Student ID upload failed." },
+            { status: 400 }
+          );
+        }
+      }
       if (data.session) {
         await supabase.auth.signOut();
       }
@@ -242,7 +269,7 @@ export async function POST(request: Request) {
 
     if (role === "faculty_senior" && data.user?.id && data.session) {
       try {
-        await uploadStaffIdCard(supabase, data.user.id);
+        await uploadIdCard(supabase, data.user.id);
       } catch (uploadErr) {
         return NextResponse.json(
           { error: uploadErr instanceof Error ? uploadErr.message : "Staff ID upload failed." },

@@ -1093,11 +1093,20 @@ export async function getAdminOverviewData() {
   const rawProfiles = (profiles.data as Profile[]) ?? [];
   const hydratedProfiles = await Promise.all(
     rawProfiles.map(async (p) => {
-      if (!p.staff_id_card_path) return p;
-      const { data: signed } = await admin.storage
-        .from("staff-id-cards")
-        .createSignedUrl(p.staff_id_card_path, 60 * 60);
-      return { ...p, staff_id_card_url: signed?.signedUrl ?? null };
+      let next = p;
+      if (p.staff_id_card_path) {
+        const { data: signed } = await admin.storage
+          .from("staff-id-cards")
+          .createSignedUrl(p.staff_id_card_path, 60 * 60);
+        next = { ...next, staff_id_card_url: signed?.signedUrl ?? null };
+      }
+      if (p.student_id_card_path) {
+        const { data: signed } = await admin.storage
+          .from("student-id-cards")
+          .createSignedUrl(p.student_id_card_path, 60 * 60);
+        next = { ...next, student_id_card_url: signed?.signedUrl ?? null };
+      }
+      return next;
     })
   );
 

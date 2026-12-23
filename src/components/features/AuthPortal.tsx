@@ -106,35 +106,38 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
   const [institution, setInstitution] = useState("");
   const [department, setDepartment] = useState("");
   const [studentId, setStudentId] = useState("");
-  const [staffIdCardBase64, setStaffIdCardBase64] = useState<string | null>(null);
-  const [staffIdCardMime, setStaffIdCardMime] = useState<string | null>(null);
-  const [staffIdCardName, setStaffIdCardName] = useState<string | null>(null);
+  const [idCardBase64, setIdCardBase64] = useState<string | null>(null);
+  const [idCardMime, setIdCardMime] = useState<string | null>(null);
+  const [idCardName, setIdCardName] = useState<string | null>(null);
 
-  const handleStaffIdFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const requiresIdCard = portalRole === "faculty_senior" || portalRole === "student";
+  const idCardLabel = portalRole === "faculty_senior" ? "Staff ID card" : "Student ID card";
+
+  const handleIdCardFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) {
-      setStaffIdCardBase64(null);
-      setStaffIdCardMime(null);
-      setStaffIdCardName(null);
+      setIdCardBase64(null);
+      setIdCardMime(null);
+      setIdCardName(null);
       return;
     }
     const allowed = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
     if (!allowed.includes(file.type)) {
-      setErrorMsg("Staff ID card must be a JPG, PNG, WebP image or PDF.");
+      setErrorMsg(`${idCardLabel} must be a JPG, PNG, WebP image or PDF.`);
       e.target.value = "";
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg("Staff ID card file must be 5 MB or smaller.");
+      setErrorMsg(`${idCardLabel} file must be 5 MB or smaller.`);
       e.target.value = "";
       return;
     }
     setErrorMsg(null);
     const reader = new FileReader();
     reader.onload = () => {
-      setStaffIdCardBase64(String(reader.result));
-      setStaffIdCardMime(file.type);
-      setStaffIdCardName(file.name);
+      setIdCardBase64(String(reader.result));
+      setIdCardMime(file.type);
+      setIdCardName(file.name);
     };
     reader.readAsDataURL(file);
   };
@@ -183,8 +186,8 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
     setLoading(true);
     setErrorMsg(null);
 
-    if (portalRole === "faculty_senior" && (!staffIdCardBase64 || !staffIdCardMime)) {
-      setErrorMsg("Please upload your Staff ID card (JPG, PNG, WebP, or PDF) to create a Faculty account.");
+    if (requiresIdCard && (!idCardBase64 || !idCardMime)) {
+      setErrorMsg(`Please upload your ${idCardLabel} (JPG, PNG, WebP, or PDF) to create this account.`);
       setLoading(false);
       return;
     }
@@ -201,8 +204,10 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
           institution,
           department,
           studentId,
-          staffIdCardBase64: portalRole === "faculty_senior" ? staffIdCardBase64 : undefined,
-          staffIdCardMime: portalRole === "faculty_senior" ? staffIdCardMime : undefined,
+          staffIdCardBase64: portalRole === "faculty_senior" ? idCardBase64 : undefined,
+          staffIdCardMime: portalRole === "faculty_senior" ? idCardMime : undefined,
+          studentIdCardBase64: portalRole === "student" ? idCardBase64 : undefined,
+          studentIdCardMime: portalRole === "student" ? idCardMime : undefined,
         }),
       });
 
@@ -459,21 +464,23 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
               )}
             </div>
 
-            {portalRole === "faculty_senior" && (
+            {requiresIdCard && (
               <div className="space-y-1.5">
                 <label className="block text-sm font-medium text-foreground">
-                  Staff ID Card (Required)
+                  {portalRole === "faculty_senior"
+                    ? "Staff ID Card (Required)"
+                    : "Student ID Card (Required)"}
                 </label>
                 <input
                   type="file"
                   required
                   accept="image/jpeg,image/png,image/webp,application/pdf"
-                  onChange={handleStaffIdFile}
+                  onChange={handleIdCardFile}
                   className="block w-full rounded-xl border border-slate-300 bg-surface px-3 py-2 text-xs text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-brand-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-brand-700 dark:border-slate-700"
                 />
                 <p className="text-xs text-muted">
-                  {staffIdCardName
-                    ? `Selected: ${staffIdCardName}`
+                  {idCardName
+                    ? `Selected: ${idCardName}`
                     : "Upload JPG, PNG, WebP, or PDF (max 5 MB). Stored privately and visible only to admins."}
                 </p>
               </div>

@@ -304,6 +304,21 @@ export function AdminDashboardClient({
                     <TableCell>
                       <p className="font-semibold text-foreground">{u.full_name}</p>
                       <p className="text-xs text-muted">{u.email}</p>
+                      {u.role === "student" && u.student_id && (
+                        <p className="mt-0.5 font-mono text-[11px] text-muted">
+                          Student ID: {u.student_id}
+                        </p>
+                      )}
+                      {u.student_id_card_url && (
+                        <a
+                          href={u.student_id_card_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-block text-xs font-semibold text-brand-600 hover:underline dark:text-brand-400"
+                        >
+                          View Student ID Card ↗
+                        </a>
+                      )}
                       {u.role === "faculty_senior" && u.student_id && (
                         <p className="mt-0.5 font-mono text-[11px] text-muted">
                           Staff ID: {u.student_id}

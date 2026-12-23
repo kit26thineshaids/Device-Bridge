@@ -36,6 +36,8 @@ export const registerSchema = z
     studentId: z.string().trim().max(50).optional().or(z.literal("")),
     staffIdCardBase64: z.string().max(8_000_000).optional().nullable(),
     staffIdCardMime: z.enum(staffIdMimeTypes).optional().nullable(),
+    studentIdCardBase64: z.string().max(8_000_000).optional().nullable(),
+    studentIdCardMime: z.enum(staffIdMimeTypes).optional().nullable(),
   })
   .superRefine((data, ctx) => {
     if (data.role === "faculty_senior" && (!data.staffIdCardBase64 || !data.staffIdCardMime)) {
@@ -43,6 +45,13 @@ export const registerSchema = z
         code: z.ZodIssueCode.custom,
         path: ["staffIdCardBase64"],
         message: "Staff ID card upload (JPG, PNG, WebP, or PDF) is required for Faculty/Senior accounts.",
+      });
+    }
+    if (data.role === "student" && (!data.studentIdCardBase64 || !data.studentIdCardMime)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["studentIdCardBase64"],
+        message: "Student ID card upload (JPG, PNG, WebP, or PDF) is required for Student accounts.",
       });
     }
   });

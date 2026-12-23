@@ -48,6 +48,8 @@ export interface Profile {
   department: string | null;
   institution: string | null;
   student_id: string | null;
+  student_id_card_path?: string | null;
+  student_id_card_url?: string | null;
   staff_id_card_path?: string | null;
   staff_id_card_url?: string | null;
   phone: string | null;
