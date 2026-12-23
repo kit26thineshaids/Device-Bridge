@@ -1090,8 +1090,19 @@ export async function getAdminOverviewData() {
       admin.from("reports").select("*").order("created_at", { ascending: false }),
     ]);
 
+  const rawProfiles = (profiles.data as Profile[]) ?? [];
+  const hydratedProfiles = await Promise.all(
+    rawProfiles.map(async (p) => {
+      if (!p.staff_id_card_path) return p;
+      const { data: signed } = await admin.storage
+        .from("staff-id-cards")
+        .createSignedUrl(p.staff_id_card_path, 60 * 60);
+      return { ...p, staff_id_card_url: signed?.signedUrl ?? null };
+    })
+  );
+
   return {
-    profiles: (profiles.data as Profile[]) ?? [],
+    profiles: hydratedProfiles,
     laptops: (laptops.data as Laptop[]) ?? [],
     requests: (requests.data as BorrowRequest[]) ?? [],
     moderationLogs: (moderationLogs.data as ModerationLog[]) ?? [],

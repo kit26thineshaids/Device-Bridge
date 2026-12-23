@@ -17,7 +17,7 @@ describe("Zod Security & Input Validation", () => {
     expect(res.success).toBe(false);
   });
 
-  it("accepts valid student/donor/faculty registrations", () => {
+  it("accepts valid student/donor/faculty registrations (requiring Staff ID card for faculty)", () => {
     for (const role of ["student", "donor", "faculty_senior"] as const) {
       const res = registerSchema.safeParse({
         fullName: "Priya Nair",
@@ -25,10 +25,25 @@ describe("Zod Security & Input Validation", () => {
         password: "Password123",
         role,
         institution: "Engineering College",
-        department: "CSE",
+        department: "Engineering",
+        ...(role === "faculty_senior"
+          ? {
+              staffIdCardBase64: "data:image/png;base64,iVBORw0KGgo=",
+              staffIdCardMime: "image/png" as const,
+            }
+          : {}),
       });
       expect(res.success).toBe(true);
     }
+
+    const facultyMissingCard = registerSchema.safeParse({
+      fullName: "Priya Nair",
+      email: "faculty@college.edu",
+      password: "Password123",
+      role: "faculty_senior",
+      institution: "Engineering College",
+    });
+    expect(facultyMissingCard.success).toBe(false);
   });
 
   it("validates laptop specs within sane bounds", () => {

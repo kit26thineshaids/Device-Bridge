@@ -11,22 +11,41 @@ export const laptopConditions = [
 export const listingTypes = ["lending", "donation"] as const;
 export const storageTypes = ["SSD", "HDD", "NVMe"] as const;
 
-export const registerSchema = z.object({
-  fullName: z.string().trim().min(2, "Full name must be at least 2 characters").max(100),
-  email: z.string().trim().email("Enter a valid email address").max(160),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .max(128)
-    .regex(/[A-Z]/, "Include at least one uppercase letter")
-    .regex(/[0-9]/, "Include at least one number"),
-  role: z.enum(publicSignupRoles, {
-    errorMap: () => ({ message: "Self-registration is limited to Student, Donor, or Faculty/Senior" }),
-  }),
-  institution: z.string().trim().min(2, "Institution or organization is required").max(120),
-  department: z.string().trim().max(100).optional().or(z.literal("")),
-  studentId: z.string().trim().max(50).optional().or(z.literal("")),
-});
+export const staffIdMimeTypes = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "application/pdf",
+] as const;
+
+export const registerSchema = z
+  .object({
+    fullName: z.string().trim().min(2, "Full name must be at least 2 characters").max(100),
+    email: z.string().trim().email("Enter a valid email address").max(160),
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters")
+      .max(128)
+      .regex(/[A-Z]/, "Include at least one uppercase letter")
+      .regex(/[0-9]/, "Include at least one number"),
+    role: z.enum(publicSignupRoles, {
+      errorMap: () => ({ message: "Self-registration is limited to Student, Donor, or Faculty/Senior" }),
+    }),
+    institution: z.string().trim().min(2, "Institution or organization is required").max(120),
+    department: z.string().trim().max(100).optional().or(z.literal("")),
+    studentId: z.string().trim().max(50).optional().or(z.literal("")),
+    staffIdCardBase64: z.string().max(8_000_000).optional().nullable(),
+    staffIdCardMime: z.enum(staffIdMimeTypes).optional().nullable(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.role === "faculty_senior" && (!data.staffIdCardBase64 || !data.staffIdCardMime)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["staffIdCardBase64"],
+        message: "Staff ID card upload (JPG, PNG, WebP, or PDF) is required for Faculty/Senior accounts.",
+      });
+    }
+  });
 
 export const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address"),

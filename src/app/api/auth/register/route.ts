@@ -34,9 +34,57 @@ export async function POST(request: Request) {
       );
     }
 
-    const { fullName, email, password, role, institution, department, studentId } =
-      parsed.data;
+    const {
+      fullName,
+      email,
+      password,
+      role,
+      institution,
+      department,
+      studentId,
+      staffIdCardBase64,
+      staffIdCardMime,
+    } = parsed.data;
     const cleanEmail = email.toLowerCase();
+
+    async function uploadStaffIdCard(
+      client: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>,
+      userId: string
+    ): Promise<string | null> {
+      if (role !== "faculty_senior" || !staffIdCardBase64 || !staffIdCardMime) {
+        return null;
+      }
+      const ext =
+        staffIdCardMime === "image/png"
+          ? "png"
+          : staffIdCardMime === "image/webp"
+            ? "webp"
+            : staffIdCardMime === "application/pdf"
+              ? "pdf"
+              : "jpg";
+      const filePath = `${userId}/staff-id.${ext}`;
+      const base64Clean = staffIdCardBase64.includes(",")
+        ? staffIdCardBase64.split(",")[1]
+        : staffIdCardBase64;
+      const buffer = Buffer.from(base64Clean, "base64");
+      if (buffer.byteLength > 5 * 1024 * 1024) {
+        throw new Error("Staff ID card file must be 5 MB or smaller.");
+      }
+      const { error: uploadErr } = await client.storage
+        .from("staff-id-cards")
+        .upload(filePath, buffer, {
+          contentType: staffIdCardMime,
+          upsert: true,
+        });
+      if (uploadErr) {
+        throw new Error(`Staff ID card upload failed: ${uploadErr.message}`);
+      }
+      await client
+        .from("profiles")
+        .update({ staff_id_card_path: filePath })
+        .eq("id", userId);
+      return filePath;
+    }
 
     if (!isServerSupabaseConfigured()) {
       return NextResponse.json(
@@ -116,6 +164,17 @@ export async function POST(request: Request) {
         });
       }
 
+      if (role === "faculty_senior" && created.user?.id) {
+        try {
+          await uploadStaffIdCard(adminClient, created.user.id);
+        } catch (uploadErr) {
+          return NextResponse.json(
+            { error: uploadErr instanceof Error ? uploadErr.message : "Staff ID upload failed." },
+            { status: 400 }
+          );
+        }
+      }
+
       // Sign the newly created donor/faculty user in right away
       const { data: signInData } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
@@ -179,6 +238,17 @@ export async function POST(request: Request) {
         pendingAdminApproval: true,
         demoMode: false,
       });
+    }
+
+    if (role === "faculty_senior" && data.user?.id && data.session) {
+      try {
+        await uploadStaffIdCard(supabase, data.user.id);
+      } catch (uploadErr) {
+        return NextResponse.json(
+          { error: uploadErr instanceof Error ? uploadErr.message : "Staff ID upload failed." },
+          { status: 400 }
+        );
+      }
     }
 
     return NextResponse.json({

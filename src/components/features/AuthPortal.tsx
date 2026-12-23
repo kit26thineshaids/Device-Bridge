@@ -106,6 +106,38 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
   const [institution, setInstitution] = useState("");
   const [department, setDepartment] = useState("");
   const [studentId, setStudentId] = useState("");
+  const [staffIdCardBase64, setStaffIdCardBase64] = useState<string | null>(null);
+  const [staffIdCardMime, setStaffIdCardMime] = useState<string | null>(null);
+  const [staffIdCardName, setStaffIdCardName] = useState<string | null>(null);
+
+  const handleStaffIdFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setStaffIdCardBase64(null);
+      setStaffIdCardMime(null);
+      setStaffIdCardName(null);
+      return;
+    }
+    const allowed = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+    if (!allowed.includes(file.type)) {
+      setErrorMsg("Staff ID card must be a JPG, PNG, WebP image or PDF.");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg("Staff ID card file must be 5 MB or smaller.");
+      e.target.value = "";
+      return;
+    }
+    setErrorMsg(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setStaffIdCardBase64(String(reader.result));
+      setStaffIdCardMime(file.type);
+      setStaffIdCardName(file.name);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const redirectByRole = (role: UserRole) => {
     if (role === "admin") return "/admin";
@@ -151,6 +183,12 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
     setLoading(true);
     setErrorMsg(null);
 
+    if (portalRole === "faculty_senior" && (!staffIdCardBase64 || !staffIdCardMime)) {
+      setErrorMsg("Please upload your Staff ID card (JPG, PNG, WebP, or PDF) to create a Faculty account.");
+      setLoading(false);
+      return;
+    }
+
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -163,6 +201,8 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
           institution,
           department,
           studentId,
+          staffIdCardBase64: portalRole === "faculty_senior" ? staffIdCardBase64 : undefined,
+          staffIdCardMime: portalRole === "faculty_senior" ? staffIdCardMime : undefined,
         }),
       });
 
@@ -409,15 +449,35 @@ export function AuthPortal({ portalRole }: AuthPortalProps) {
                 onChange={(e) => setDepartment(e.target.value)}
                 placeholder="e.g. Computer Science"
               />
-              {portalRole === "student" && (
+              {(portalRole === "student" || portalRole === "faculty_senior") && (
                 <Input
-                  label="Student Roll / ID"
+                  label={portalRole === "faculty_senior" ? "Staff / Employee ID" : "Student Roll / ID"}
                   value={studentId}
                   onChange={(e) => setStudentId(e.target.value)}
-                  placeholder="e.g. STU-2025-108"
+                  placeholder={portalRole === "faculty_senior" ? "e.g. FAC-2025-014" : "e.g. STU-2025-108"}
                 />
               )}
             </div>
+
+            {portalRole === "faculty_senior" && (
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-foreground">
+                  Staff ID Card (Required)
+                </label>
+                <input
+                  type="file"
+                  required
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  onChange={handleStaffIdFile}
+                  className="block w-full rounded-xl border border-slate-300 bg-surface px-3 py-2 text-xs text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-brand-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-brand-700 dark:border-slate-700"
+                />
+                <p className="text-xs text-muted">
+                  {staffIdCardName
+                    ? `Selected: ${staffIdCardName}`
+                    : "Upload JPG, PNG, WebP, or PDF (max 5 MB). Stored privately and visible only to admins."}
+                </p>
+              </div>
+            )}
 
             {errorMsg && (
               <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
