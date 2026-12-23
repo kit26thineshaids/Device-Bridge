@@ -9,7 +9,7 @@ import {
 } from "@/lib/data/platform";
 import { isServerSupabaseConfigured } from "@/lib/env.server";
 import { readDemoDb, writeDemoDb } from "@/lib/demo/store";
-import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 
 const adminActionSchema = z.discriminatedUnion("type", [
   z.object({
@@ -141,7 +141,8 @@ export async function POST(request: Request) {
         }
         return NextResponse.json({ updated: report });
       }
-      const admin = createSupabaseAdminClient();
+      const admin =
+        createSupabaseAdminClient() ?? (await createSupabaseServerClient());
       const { data } = admin
         ? await admin
             .from("reports")
