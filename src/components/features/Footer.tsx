@@ -29,6 +29,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/laptop-today" className="hover:text-brand-600">
+                  Laptop Today (AI News)
+                </Link>
+              </li>
+              <li>
                 <Link href="/about" className="hover:text-brand-600">
                   About &amp; Security
                 </Link>

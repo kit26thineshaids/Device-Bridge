@@ -37,6 +37,7 @@ export function Navbar({
   const links = [
     { href: "/", label: "Home" },
     { href: "/marketplace", label: "Marketplace" },
+    { href: "/laptop-today", label: "Laptop Today" },
     { href: "/about", label: "About" },
     { href: "/restrictions", label: "Safety & Rules" },
   ];
