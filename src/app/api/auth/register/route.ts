@@ -52,11 +52,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Auth service unavailable." }, { status: 500 });
     }
 
+    const forwardedHost = request.headers.get("x-forwarded-host");
+    const forwardedProto = request.headers.get("x-forwarded-proto") ?? "https";
+    const requestOrigin = forwardedHost
+      ? `${forwardedProto}://${forwardedHost}`
+      : new URL(request.url).origin;
+    const baseUrl = (
+      process.env.NEXT_PUBLIC_APP_URL ||
+      (requestOrigin.includes("localhost")
+        ? "https://device-bridge-tau.vercel.app"
+        : requestOrigin)
+    ).replace(/\/$/, "");
+
     const { data, error } = await supabase.auth.signUp({
       email: cleanEmail,
       password,
       options: {
-        emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/auth/callback`,
+        emailRedirectTo: `${baseUrl}/auth/callback`,
         data: {
           full_name: sanitizeText(fullName),
           role,
