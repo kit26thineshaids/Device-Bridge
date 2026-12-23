@@ -7,7 +7,7 @@ import { sanitizeText } from "@/lib/utils";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`auth-register:${ip}`, 10, 10 * 60 * 1000);
+  const rl = checkRateLimit(`auth-register:${ip}`, 30, 10 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many registration attempts. Please try again later." },
@@ -69,6 +69,13 @@ export async function POST(request: Request) {
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return NextResponse.json(
+        { error: "An account with this email already exists. Please sign in instead." },
+        { status: 409 }
+      );
     }
 
     return NextResponse.json({
