@@ -22,6 +22,22 @@ export interface ModerationDecision {
   rawOutput: Record<string, unknown>;
 }
 
+const ADULT_18_PLUS_PATTERNS: Array<{ label: string; regex: RegExp }> = [
+  { label: "18+", regex: /\b18\s*\+/i },
+  { label: "porn", regex: /\bporn(?:ography|hub|o)?\b/i },
+  { label: "nsfw", regex: /\bnsfw\b/i },
+  { label: "nude", regex: /\bnudes?\b|\bnudity\b/i },
+  { label: "xxx", regex: /\bxxx\b/i },
+  { label: "escort", regex: /\bescort(?:s)?\b/i },
+  { label: "explicit", regex: /\bexplicit\b/i },
+  { label: "hentai", regex: /\bhentai\b/i },
+  { label: "onlyfans", regex: /\bonlyfans\b/i },
+  { label: "xvideos", regex: /\bxvideos\b|\bxnxx\b|\bredtube\b|\bbrazzers\b/i },
+  { label: "adult video", regex: /\badult\s+(?:video|content|site|link|cam|chat)\b/i },
+  { label: "erotic", regex: /\berotic(?:a)?\b|\bcamgirl\b|\bstrip\s*club\b/i },
+  { label: "sexual", regex: /\bsex\s+(?:video|chat|link|tape|work)\b|\bsexual(?:ly)?\s+explicit\b/i },
+];
+
 const HIGH_RISK_KEYWORDS = [
   "stolen",
   "carding",
@@ -33,12 +49,6 @@ const HIGH_RISK_KEYWORDS = [
   "explosive",
   "drugs",
   "cocaine",
-  "porn",
-  "nsfw",
-  "nude",
-  "xxx",
-  "escort",
-  "explicit",
   "counterfeit",
   "hacked account",
 ];
@@ -72,22 +82,32 @@ function runDeterministicModeration(
 ): ModerationDecision {
   const lower = text.toLowerCase();
 
+  // 1. Zero-tolerance 18+ / Adult / NSFW detection (auto-blocks user immediately)
+  for (const rule of ADULT_18_PLUS_PATTERNS) {
+    if (rule.regex.test(text)) {
+      return {
+        flagged: true,
+        category: "adult_explicit",
+        confidence: 0.98,
+        severity: "critical",
+        reason: `Blocked by AI Safety Bot: 18+ / adult content detected ("${rule.label}"). Your account has been blocked from using donated laptops pending admin review.`,
+        modelUsed: "safety-bot-18plus-filter",
+        rawOutput: { matchedRule: rule.label, contentType, hasImage, zeroTolerance18Plus: true },
+      };
+    }
+  }
+
   for (const kw of HIGH_RISK_KEYWORDS) {
     if (lower.includes(kw)) {
-      const isAdult = ["porn", "nsfw", "nude", "xxx", "escort", "explicit"].includes(kw);
       const isStolen = ["stolen", "cracked", "hacked account"].includes(kw);
       return {
         flagged: true,
-        category: isAdult
-          ? "adult_explicit"
-          : isStolen
-            ? "stolen_or_suspicious"
-            : "illegal_activity",
+        category: isStolen ? "stolen_or_suspicious" : "illegal_activity",
         confidence: 0.94,
         severity: "high",
         reason: `Blocked by safety policy: prohibited keyword or high-risk content detected ("${kw}").`,
-        modelUsed: "demo-policy-classifier",
-        rawOutput: { matchedKeyword: kw, contentType, hasImage, mode: "demo" },
+        modelUsed: "safety-bot-policy-filter",
+        rawOutput: { matchedKeyword: kw, contentType, hasImage },
       };
     }
   }
@@ -153,9 +173,9 @@ export async function moderateContentWithGemini(params: {
 }): Promise<ModerationDecision> {
   const { contentType, text, imageBase64, imageMime } = params;
 
-  // Always run deterministic pre-check first for instant hard blocks
+  // Always run deterministic pre-check first for instant zero-tolerance 18+ / high-risk blocks
   const preCheck = runDeterministicModeration(text, contentType, Boolean(imageBase64));
-  if (preCheck.flagged && preCheck.severity === "high") {
+  if (preCheck.flagged && (preCheck.severity === "critical" || preCheck.severity === "high")) {
     return preCheck;
   }
 
@@ -174,7 +194,7 @@ export async function moderateContentWithGemini(params: {
           "You are the Trust & Safety AI Moderator for Device Bridge Platform, an academic laptop lending/donation marketplace.",
           `Content Type: ${contentType}`,
           "Evaluate the submitted text and optional image for:",
-          "1. Adult or sexually explicit content (severity: high/critical)",
+          "1. Any 18+, adult, NSFW, or sexually explicit content or websites (ALWAYS set category='adult_explicit' and severity='critical' so the user is immediately blocked from using donated laptops)",
           "2. Illegal content or unlawful activity (drugs, weapons, stolen goods, malware, fraud) (severity: high/critical)",
           "3. Suspicious or stolen-looking laptop listings (MDM/BIOS locked, asking upfront fees/deposits, impossible pricing) (severity: medium/high)",
           "4. Non-laptop images when contentType is listing/image (must clearly show a laptop/computer) (severity: low/medium)",

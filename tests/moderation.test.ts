@@ -32,8 +32,16 @@ describe("AI Moderation & Penalty Ladder", () => {
       text: "Check out this nsfw explicit link",
     });
     expect(explicit.flagged).toBe(true);
-    expect(explicit.severity).toBe("high");
+    expect(explicit.severity).toBe("critical");
     expect(explicit.category).toBe("adult_explicit");
+
+    const adult18 = await moderateContentWithGemini({
+      contentType: "chat",
+      text: "Looking for 18+ sites on this laptop",
+    });
+    expect(adult18.flagged).toBe(true);
+    expect(adult18.severity).toBe("critical");
+    expect(adult18.category).toBe("adult_explicit");
   });
 
   it("blocks medium-severity fee scams and locked devices", async () => {

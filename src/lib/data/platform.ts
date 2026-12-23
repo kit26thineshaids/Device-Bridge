@@ -353,6 +353,14 @@ export async function enforceModeration(params: {
   }
 
   const admin = createSupabaseAdminClient();
+  const penalty = decision.flagged
+    ? mapSeverityToRestriction(decision.severity, params.user.warning_count)
+    : null;
+  const expiresAt =
+    penalty && penalty.expiresDays
+      ? new Date(Date.now() + penalty.expiresDays * 86400000).toISOString()
+      : null;
+
   if (admin) {
     await admin.from("moderation_logs").insert({
       user_id: params.user.id,
@@ -366,15 +374,7 @@ export async function enforceModeration(params: {
       model_output: decision.rawOutput,
     });
 
-    if (decision.flagged) {
-      const penalty = mapSeverityToRestriction(
-        decision.severity,
-        params.user.warning_count
-      );
-      const expiresAt = penalty.expiresDays
-        ? new Date(Date.now() + penalty.expiresDays * 86400000).toISOString()
-        : null;
-
+    if (decision.flagged && penalty) {
       await admin.from("restrictions").insert({
         user_id: params.user.id,
         issued_by: null,
@@ -390,16 +390,34 @@ export async function enforceModeration(params: {
         title:
           penalty.status === "warned"
             ? "Account Safety Warning"
-            : "Account Restricted by Moderation",
-        message: `${decision.reason} Status applied: ${penalty.status.replace("_", " ")}.`,
+            : "Account Blocked by AI Safety Bot",
+        message: `${decision.reason} Status applied: ${penalty.status.replace(/_/g, " ")}.`,
         type: penalty.status === "warned" ? "warning" : "restriction",
         link: "/restrictions",
       });
 
       await notifyAdmins(
-        `AI Moderation Flag (${decision.severity.toUpperCase()})`,
+        `AI Safety Bot Flag (${decision.severity.toUpperCase()})`,
         `${params.user.full_name} flagged for ${decision.category} (${Math.round(decision.confidence * 100)}%).`
       );
+    }
+  } else {
+    // Works directly under the authenticated user's session via SECURITY DEFINER RPC
+    const supabase = await createSupabaseServerClient();
+    if (supabase) {
+      await supabase.rpc("record_moderation_event", {
+        p_content_type: params.contentType,
+        p_content_ref: params.contentRef ?? null,
+        p_content_preview: preview,
+        p_flagged: decision.flagged,
+        p_category: decision.category,
+        p_confidence: decision.confidence,
+        p_severity: decision.severity,
+        p_model_output: decision.rawOutput,
+        p_reason: decision.reason,
+        p_restriction_status: penalty?.status ?? null,
+        p_expires_at: expiresAt,
+      });
     }
   }
 
@@ -1059,6 +1077,7 @@ export async function getAdminOverviewData() {
         image_url: l.image_path ? db.uploaded_images[l.image_path] ?? l.image_url : l.image_url,
       })),
       requests: db.borrow_requests,
+      borrowingHistory: db.borrowing_history,
       moderationLogs: db.moderation_logs,
       restrictions: db.restrictions,
       appeals: db.appeals,
@@ -1072,6 +1091,16 @@ export async function getAdminOverviewData() {
       profiles: [] as Profile[],
       laptops: [] as Laptop[],
       requests: [] as BorrowRequest[],
+      borrowingHistory: [] as Array<{
+        id: string;
+        request_id: string;
+        laptop_id: string;
+        student_id: string;
+        owner_id: string;
+        event_type: string;
+        notes: string | null;
+        created_at: string;
+      }>,
       moderationLogs: [] as ModerationLog[],
       restrictions: [] as RestrictionRecord[],
       appeals: [] as AppealRecord[],
@@ -1079,11 +1108,12 @@ export async function getAdminOverviewData() {
     };
   }
 
-  const [profiles, laptops, requests, moderationLogs, restrictions, appeals, reports] =
+  const [profiles, laptops, requests, borrowingHistory, moderationLogs, restrictions, appeals, reports] =
     await Promise.all([
       admin.from("profiles").select("*").order("created_at", { ascending: false }),
       admin.from("laptops").select("*").order("created_at", { ascending: false }),
       admin.from("borrow_requests").select("*").order("created_at", { ascending: false }),
+      admin.from("borrowing_history").select("*").order("created_at", { ascending: false }),
       admin.from("moderation_logs").select("*").order("created_at", { ascending: false }),
       admin.from("restrictions").select("*").order("created_at", { ascending: false }),
       admin.from("appeals").select("*").order("created_at", { ascending: false }),
@@ -1114,6 +1144,17 @@ export async function getAdminOverviewData() {
     profiles: hydratedProfiles,
     laptops: (laptops.data as Laptop[]) ?? [],
     requests: (requests.data as BorrowRequest[]) ?? [],
+    borrowingHistory:
+      (borrowingHistory.data as Array<{
+        id: string;
+        request_id: string;
+        laptop_id: string;
+        student_id: string;
+        owner_id: string;
+        event_type: string;
+        notes: string | null;
+        created_at: string;
+      }>) ?? [],
     moderationLogs: (moderationLogs.data as ModerationLog[]) ?? [],
     restrictions: (restrictions.data as RestrictionRecord[]) ?? [],
     appeals: (appeals.data as AppealRecord[]) ?? [],

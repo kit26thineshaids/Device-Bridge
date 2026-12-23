@@ -85,6 +85,18 @@ export async function POST(request: Request) {
       );
     }
 
+    if (profile.role !== "admin" && profile.restriction_status === "permanently_blocked") {
+      await supabase.auth.signOut();
+      return NextResponse.json(
+        {
+          error:
+            profile.restriction_reason ||
+            "Your account has been blocked from using donated laptops due to prohibited (18+ or safety policy) activity.",
+        },
+        { status: 403 }
+      );
+    }
+
     return NextResponse.json({ profile: profile as Profile, demoMode: false });
   } catch {
     return NextResponse.json({ error: "Invalid login payload." }, { status: 400 });

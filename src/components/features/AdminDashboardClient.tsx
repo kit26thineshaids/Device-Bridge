@@ -28,6 +28,7 @@ import { useToast } from "@/components/ui/Toast";
 import { formatDate, formatDateTime } from "@/lib/utils";
 import type {
   AppealRecord,
+  BorrowingHistory,
   BorrowRequest,
   Laptop,
   ModerationLog,
@@ -40,6 +41,7 @@ interface AdminData {
   profiles: Profile[];
   laptops: Laptop[];
   requests: BorrowRequest[];
+  borrowingHistory?: BorrowingHistory[];
   moderationLogs: ModerationLog[];
   restrictions: RestrictionRecord[];
   appeals: AppealRecord[];
@@ -90,8 +92,9 @@ export function AdminDashboardClient({
   const { toast } = useToast();
   const [data, setData] = useState<AdminData>(initialData);
   const [tab, setTab] = useState<
-    "analytics" | "users" | "inventory" | "moderation" | "appeals" | "reports"
+    "analytics" | "users" | "activity" | "inventory" | "moderation" | "appeals" | "reports"
   >("analytics");
+  const [selectedStudentId, setSelectedStudentId] = useState<string>("all");
   const [busy, setBusy] = useState(false);
 
   const reload = async () => {
@@ -196,6 +199,11 @@ export function AdminDashboardClient({
         {[
           { id: "analytics", label: "Analytics", icon: <BarChart3 className="h-4 w-4" /> },
           { id: "users", label: `Users (${data.profiles.length})`, icon: <Users className="h-4 w-4" /> },
+          {
+            id: "activity",
+            label: `Student Activity (${data.profiles.filter((p) => p.role === "student").length})`,
+            icon: <ShieldCheck className="h-4 w-4" />,
+          },
           {
             id: "inventory",
             label: `Listings & Requests (${data.laptops.length})`,
@@ -682,6 +690,244 @@ export function AdminDashboardClient({
           </div>
         </div>
       )}
+
+      {tab === "activity" && (() => {
+        const students = data.profiles.filter((p) => p.role === "student");
+        const studentIds = new Set(students.map((s) => s.id));
+        const filteredLogs = data.moderationLogs.filter(
+          (m) =>
+            m.user_id &&
+            studentIds.has(m.user_id) &&
+            (selectedStudentId === "all" || m.user_id === selectedStudentId)
+        );
+        const filteredHistory = (data.borrowingHistory ?? []).filter(
+          (h) => selectedStudentId === "all" || h.student_id === selectedStudentId
+        );
+        const filteredRequests = data.requests.filter(
+          (r) => selectedStudentId === "all" || r.student_id === selectedStudentId
+        );
+        const profileName = (id: string | null) => {
+          const found = data.profiles.find((p) => p.id === id);
+          return found ? `${found.full_name} (${found.email})` : "Unknown user";
+        };
+        const laptopName = (id: string) => {
+          const found = data.laptops.find((l) => l.id === id);
+          return found ? `${found.brand} ${found.model}` : "Laptop";
+        };
+        const adultFlagsCount = filteredLogs.filter(
+          (l) => l.flagged && l.category === "adult_explicit"
+        ).length;
+
+        return (
+          <div className="space-y-6">
+            <Card className="border-brand-200 bg-brand-50/60 p-4 dark:border-brand-900 dark:bg-brand-950/30">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-bold text-foreground">
+                    18+ AI Safety Bot &amp; Student Activity Monitor
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    Any 18+ or adult content detected in platform chats, AI queries, requests, listings, images, reports, or appeals is logged and immediately blocks the student from using donated laptops. External apps/browser tabs outside this website cannot be read by a web app.
+                  </p>
+                </div>
+                <select
+                  value={selectedStudentId}
+                  onChange={(e) => setSelectedStudentId(e.target.value)}
+                  className="rounded-xl border border-slate-300 bg-surface px-3 py-2 text-xs font-medium text-foreground dark:border-slate-700"
+                >
+                  <option value="all">All Students ({students.length})</option>
+                  {students.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.full_name} — {s.email}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {adultFlagsCount > 0 && (
+                <div className="mt-3 rounded-lg bg-rose-100 px-3 py-2 text-xs font-semibold text-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
+                  Alert: {adultFlagsCount} 18+ violation(s) detected and auto-blocked!
+                </div>
+              )}
+            </Card>
+
+            <div>
+              <h3 className="mb-3 text-sm font-bold text-foreground">
+                AI Safety Bot Log ({filteredLogs.length})
+              </h3>
+              {filteredLogs.length === 0 ? (
+                <Card className="p-5 text-center text-sm text-muted">
+                  No AI-monitored student submissions recorded yet.
+                </Card>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Student</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Activity Preview</TableHead>
+                      <TableHead>Safety Status</TableHead>
+                      <TableHead>Time</TableHead>
+                      <TableHead>Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredLogs.map((log) => {
+                      const target = data.profiles.find((p) => p.id === log.user_id);
+                      const is18Plus = log.flagged && log.category === "adult_explicit";
+                      return (
+                        <TableRow key={log.id}>
+                          <TableCell className="text-xs font-medium text-foreground">
+                            {profileName(log.user_id)}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{log.content_type}</Badge>
+                          </TableCell>
+                          <TableCell className="max-w-xs truncate text-xs text-muted">
+                            {log.content_preview}
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={
+                                is18Plus ? "red" : log.flagged ? "amber" : "green"
+                              }
+                            >
+                              {is18Plus
+                                ? "18+ BLOCKED"
+                                : log.flagged
+                                  ? `${log.category} (${log.severity})`
+                                  : "Safe"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap text-xs text-muted">
+                            {formatDateTime(log.created_at)}
+                          </TableCell>
+                          <TableCell>
+                            {target && (
+                              <Button
+                                size="sm"
+                                variant={
+                                  target.restriction_status === "permanently_blocked"
+                                    ? "secondary"
+                                    : "danger"
+                                }
+                                disabled={busy}
+                                onClick={() =>
+                                  runAction(
+                                    {
+                                      type: "restrict_user",
+                                      userId: target.id,
+                                      restrictionStatus:
+                                        target.restriction_status === "permanently_blocked"
+                                          ? "active"
+                                          : "permanently_blocked",
+                                      reason:
+                                        target.restriction_status === "permanently_blocked"
+                                          ? undefined
+                                          : "Blocked by admin after activity review.",
+                                    },
+                                    target.restriction_status === "permanently_blocked"
+                                      ? "Student unblocked"
+                                      : "Student blocked"
+                                  )
+                                }
+                              >
+                                {target.restriction_status === "permanently_blocked"
+                                  ? "Unblock"
+                                  : "Block"}
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              )}
+            </div>
+
+            <div>
+              <h3 className="mb-3 text-sm font-bold text-foreground">
+                Student Laptop Requests &amp; Activity Timeline ({filteredHistory.length || filteredRequests.length})
+              </h3>
+              {filteredHistory.length > 0 ? (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Student</TableHead>
+                      <TableHead>Laptop</TableHead>
+                      <TableHead>Event</TableHead>
+                      <TableHead>Notes</TableHead>
+                      <TableHead>Time</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredHistory.map((h) => (
+                      <TableRow key={h.id}>
+                        <TableCell className="text-xs font-medium text-foreground">
+                          {profileName(h.student_id)}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted">
+                          {laptopName(h.laptop_id)}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={h.event_type === "overdue" ? "red" : "blue"}>
+                            {h.event_type.replace(/_/g, " ")}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="max-w-xs truncate text-xs text-muted">
+                          {h.notes ?? "—"}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-xs text-muted">
+                          {formatDateTime(h.created_at)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              ) : filteredRequests.length > 0 ? (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Student</TableHead>
+                      <TableHead>Laptop</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Course / Purpose</TableHead>
+                      <TableHead>Date</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredRequests.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell className="text-xs font-medium text-foreground">
+                          {profileName(r.student_id)}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted">
+                          {laptopName(r.laptop_id)}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={r.status === "overdue" ? "red" : "blue"}>
+                            {r.status.replace(/_/g, " ")}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="max-w-xs truncate text-xs text-muted">
+                          {r.course_or_need} — {r.purpose}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-xs text-muted">
+                          {formatDate(r.created_at)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              ) : (
+                <Card className="p-5 text-center text-sm text-muted">
+                  No borrow requests or laptop activity recorded yet for this selection.
+                </Card>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {tab === "reports" && (
         <div className="space-y-4">

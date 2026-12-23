@@ -17,13 +17,6 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!isGeminiConfigured()) {
-    return NextResponse.json(
-      { error: "AI Assistant requires GEMINI_API_KEY to be configured on the server." },
-      { status: 503 }
-    );
-  }
-
   try {
     const body = await request.json();
     const parsed = chatMessageSchema.safeParse(body);
@@ -36,7 +29,7 @@ export async function POST(request: Request) {
 
     const { profile } = await getCurrentSessionProfile();
 
-    // Moderate chat input
+    // Always run 18+ AI Safety Bot check FIRST (even if GEMINI_API_KEY is not set)
     const moderation = profile
       ? await enforceModeration({
           user: profile,
@@ -56,6 +49,13 @@ export async function POST(request: Request) {
           severity: moderation.severity,
         },
         { status: 422 }
+      );
+    }
+
+    if (!isGeminiConfigured()) {
+      return NextResponse.json(
+        { error: "AI Assistant requires GEMINI_API_KEY to be configured on the server." },
+        { status: 503 }
       );
     }
 
