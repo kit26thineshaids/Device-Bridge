@@ -36,8 +36,9 @@ export function Navbar({
 
   const links = [
     { href: "/", label: "Home" },
-    { href: "/marketplace", label: "Marketplace" },
+    { href: "/marketplace", label: "Laptops" },
     { href: "/laptop-today", label: "Laptop Today" },
+    { href: "/bio-today", label: "Bio Today" },
     { href: "/quiz-today", label: "Quiz Today" },
     { href: "/debug-today", label: "Debug Today" },
     { href: "/solve-bridge", label: "Solve Bridge" },
@@ -67,7 +68,7 @@ export function Navbar({
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "whitespace-nowrap rounded-xl px-2 py-2 text-[13px] font-medium transition-colors xl:px-3",
+                    "whitespace-nowrap rounded-xl px-1.5 py-2 text-xs font-medium transition-colors xl:px-2.5 xl:text-[13px]",
                     active
                       ? "bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300"
                       : "text-muted hover:bg-slate-100 hover:text-foreground dark:hover:bg-slate-800/70"

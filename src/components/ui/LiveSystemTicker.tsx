@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   BrainCircuit,
   Bug,
+  Dna,
   Laptop,
   Lock,
   Newspaper,
@@ -16,6 +17,7 @@ import {
 const TICKER_ITEMS = [
   { href: "/marketplace", label: "Zero-Fee Laptop Lending & Donations", icon: Laptop },
   { href: "/laptop-today", label: "Laptop Today: Daily AI Tech News", icon: Newspaper },
+  { href: "/bio-today", label: "Bio Today: Daily Genetics, Biotech & Medical News", icon: Dna },
   { href: "/quiz-today", label: "Quiz Today: 100,000+ Questions & Points", icon: Trophy },
   { href: "/debug-today", label: "Debug Today: Live JS Worker + Python WASM", icon: Bug },
   { href: "/solve-bridge", label: "Solve Bridge: 9 Languages AI Coding Arena", icon: BrainCircuit },
