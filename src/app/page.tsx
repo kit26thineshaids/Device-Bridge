@@ -57,9 +57,9 @@ export default async function HomePage() {
   return (
     <AppShell profile={profile} isDemoMode={isDemoMode}>
       {/* Hero */}
-      <section className="computer-grid relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-brand-50/70 via-background to-background dark:border-slate-800 dark:from-brand-950/50">
-        <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-brand-500/10 blur-3xl dark:bg-brand-500/15" />
-        <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-accent-500/10 blur-3xl dark:bg-accent-400/15" />
+      <section className="computer-grid relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-brand-50/70 via-background/80 to-background/80 dark:border-slate-800 dark:from-brand-950/50">
+        <div className="live-orb-a pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-brand-500/15 blur-3xl dark:bg-brand-500/20" />
+        <div className="live-orb-b pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-accent-500/15 blur-3xl dark:bg-accent-400/20" />
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -116,7 +116,8 @@ export default async function HomePage() {
 
             <div className="lg:col-span-5">
               <Card padding="none" className="relative overflow-hidden border-brand-200/80 bg-surface/95 shadow-glow dark:border-brand-800/70">
-                <div className="flex items-center justify-between border-b border-slate-200 bg-surface-elevated px-4 py-2.5 dark:border-slate-800">
+                <div className="live-scanline pointer-events-none absolute inset-x-0 top-0 h-20" />
+                <div className="relative flex items-center justify-between border-b border-slate-200 bg-surface-elevated px-4 py-2.5 dark:border-slate-800">
                   <div className="flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-full bg-rose-400/90" />
                     <span className="h-2.5 w-2.5 rounded-full bg-amber-400/90" />
@@ -127,6 +128,10 @@ export default async function HomePage() {
                     </span>
                   </div>
                   <Badge variant="green" className="font-mono text-[10px]">
+                    <span className="relative mr-1 flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                    </span>
                     {stats.laptopsAvailable} ONLINE
                   </Badge>
                 </div>
@@ -156,7 +161,9 @@ export default async function HomePage() {
                       ))
                     ) : (
                       <div className="rounded-xl border border-dashed border-slate-300 bg-surface-elevated/60 p-4 font-mono text-xs text-muted dark:border-slate-700">
-                        <p className="text-brand-600 dark:text-brand-400">$ status --inventory</p>
+                        <p className="text-brand-600 dark:text-brand-400">
+                          $ status --inventory<span className="live-cursor" />
+                        </p>
                         <p className="mt-1">Ready for verified donor &amp; faculty laptop listings.</p>
                         <p className="mt-1 text-emerald-600 dark:text-emerald-400">
                           security: RLS + E2EE + AI_MODERATION [ACTIVE]
