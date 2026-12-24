@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
           "/marketplace",
           "/laptop-today",
           "/quiz-today",
+          "/debug-today",
           "/about",
           "/restrictions",
           "/auth/student",

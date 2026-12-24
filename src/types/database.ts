@@ -63,6 +63,10 @@ export interface Profile {
   quiz_wins?: number;
   quiz_attempted?: number;
   quiz_streak?: number;
+  debug_points?: number;
+  debug_solved?: number;
+  debug_attempted?: number;
+  debug_streak?: number;
   e2ee_public_key: string | null;
   created_at: string;
   updated_at: string;
