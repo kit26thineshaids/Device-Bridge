@@ -40,8 +40,9 @@ export function Navbar({
     { href: "/laptop-today", label: "Laptop Today" },
     { href: "/quiz-today", label: "Quiz Today" },
     { href: "/debug-today", label: "Debug Today" },
+    { href: "/solve-bridge", label: "Solve Bridge" },
     { href: "/about", label: "About" },
-    { href: "/restrictions", label: "Safety & Rules" },
+    { href: "/restrictions", label: "Safety" },
   ];
 
   const dashboardHref =
@@ -54,11 +55,11 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-surface/85 backdrop-blur-md dark:border-slate-800/80">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6 lg:gap-8">
+        <div className="flex items-center gap-4 lg:gap-5">
           <Link href="/" className="shrink-0">
             <Logo />
           </Link>
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav className="hidden items-center gap-0.5 lg:flex">
             {links.map((link) => {
               const active = pathname === link.href;
               return (
@@ -66,7 +67,7 @@ export function Navbar({
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-medium transition-colors xl:px-3.5",
+                    "whitespace-nowrap rounded-xl px-2 py-2 text-[13px] font-medium transition-colors xl:px-3",
                     active
                       ? "bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300"
                       : "text-muted hover:bg-slate-100 hover:text-foreground dark:hover:bg-slate-800/70"

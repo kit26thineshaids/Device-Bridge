@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Award, Bug, CheckCircle2, Flame, KeyRound, Save, ShieldCheck, Trophy } from "lucide-react";
+import { Award, BrainCircuit, Bug, CheckCircle2, Flame, KeyRound, Save, ShieldCheck, Trophy } from "lucide-react";
 import { getQuizRank } from "@/lib/quiz/questions";
 import { getDebugRank } from "@/lib/debug/challenges";
+import { getSolveRank } from "@/lib/solve/problems";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -190,7 +191,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
               const dPct = dRank.nextThreshold
                 ? Math.min(100, Math.round((dPts / dRank.nextThreshold) * 100))
                 : 100;
-              const totalCombined = (profile.quiz_points ?? 0) + dPts;
+              const totalCombined = (profile.quiz_points ?? 0) + dPts + (profile.solve_points ?? 0);
               return (
                 <div className="mt-3 w-full space-y-3 rounded-2xl border border-sky-200/80 bg-sky-50/50 p-4 text-left dark:border-sky-800/60 dark:bg-sky-950/30">
                   <div className="flex items-center justify-between">
@@ -239,6 +240,71 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
                   <Link href="/debug-today" className="block">
                     <Button size="sm" variant="secondary" className="w-full">
                       Open Debug Today &amp; Earn Points →
+                    </Button>
+                  </Link>
+                </div>
+              );
+            })()}
+
+            {(() => {
+              const sPts = profile.solve_points ?? 0;
+              const sSolved = profile.solve_completed ?? 0;
+              const sAttempted = profile.solve_attempted ?? 0;
+              const sStreak = profile.solve_streak ?? 0;
+              const sRank = getSolveRank(sPts);
+              const sPct = sRank.nextThreshold
+                ? Math.min(100, Math.round((sPts / sRank.nextThreshold) * 100))
+                : 100;
+              const grandTotal =
+                (profile.quiz_points ?? 0) + (profile.debug_points ?? 0) + sPts;
+              return (
+                <div className="mt-3 w-full space-y-3 rounded-2xl border border-accent-200/80 bg-accent-50/50 p-4 text-left dark:border-accent-800/60 dark:bg-accent-950/30">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
+                      <BrainCircuit className="h-4 w-4 text-accent-500" />
+                      Solve Bridge
+                    </span>
+                    <span className={`font-mono text-xs font-bold ${sRank.color}`}>
+                      {sRank.title}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-lg bg-surface p-2">
+                      <p className="text-sm font-extrabold text-foreground">{sPts}</p>
+                      <p className="text-[10px] text-muted">Points</p>
+                    </div>
+                    <div className="rounded-lg bg-surface p-2">
+                      <p className="text-sm font-extrabold text-accent-600 dark:text-accent-400">
+                        {sSolved}
+                      </p>
+                      <p className="text-[10px] text-muted">Solved / {sAttempted}</p>
+                    </div>
+                    <div className="rounded-lg bg-surface p-2">
+                      <p className="inline-flex items-center gap-0.5 text-sm font-extrabold text-orange-500">
+                        <Flame className="h-3 w-3" />
+                        {sStreak}
+                      </p>
+                      <p className="text-[10px] text-muted">Streak</p>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="mb-1 flex justify-between text-[10px] text-muted">
+                      <span>Coder Rank</span>
+                      <span>{sRank.nextThreshold ? `${sPts} / ${sRank.nextThreshold}` : "MAX"}</span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                      <div
+                        className="h-full rounded-full bg-accent-600 transition-all"
+                        style={{ width: `${sPct}%` }}
+                      />
+                    </div>
+                  </div>
+                  <p className="text-center font-mono text-[11px] font-semibold text-foreground">
+                    Grand Total: <span className="text-accent-600 dark:text-accent-400">{grandTotal} pts</span>
+                  </p>
+                  <Link href="/solve-bridge" className="block">
+                    <Button size="sm" variant="purple" className="w-full">
+                      Open Solve Bridge &amp; Code →
                     </Button>
                   </Link>
                 </div>

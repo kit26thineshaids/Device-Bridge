@@ -67,6 +67,10 @@ export interface Profile {
   debug_solved?: number;
   debug_attempted?: number;
   debug_streak?: number;
+  solve_points?: number;
+  solve_completed?: number;
+  solve_attempted?: number;
+  solve_streak?: number;
   e2ee_public_key: string | null;
   created_at: string;
   updated_at: string;

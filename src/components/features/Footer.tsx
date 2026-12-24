@@ -44,6 +44,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/solve-bridge" className="hover:text-brand-600">
+                  Solve Bridge (AI Coding)
+                </Link>
+              </li>
+              <li>
                 <Link href="/about" className="hover:text-brand-600">
                   About &amp; Security
                 </Link>
