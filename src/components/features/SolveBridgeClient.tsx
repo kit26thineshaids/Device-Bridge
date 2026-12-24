@@ -22,6 +22,14 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
+import { BrowserRunOutput } from "@/components/features/BrowserRunOutput";
+import {
+  appendSampleTestRunner,
+  compareRunnerOutput,
+  isBrowserRunnableLanguage,
+  runCodeInBrowser,
+  type BrowserRunResult,
+} from "@/lib/runner/browser-runner";
 import {
   SOLVE_LANGUAGE_EXT,
   SOLVE_LANGUAGE_LABELS,
@@ -142,6 +150,9 @@ export function SolveBridgeClient({
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SolveSubmitResult | null>(null);
   const [leaderboard, setLeaderboard] = useState<SolveLeaderboardEntry[]>([]);
+  const [runResult, setRunResult] = useState<BrowserRunResult | null>(null);
+  const [runningCode, setRunningCode] = useState(false);
+  const [runnerStatus, setRunnerStatus] = useState<string | null>(null);
 
   const [myPoints, setMyPoints] = useState(initialSolvePoints);
   const [myCompleted, setMyCompleted] = useState(initialSolveCompleted);
@@ -158,6 +169,8 @@ export function SolveBridgeClient({
     setResult(null);
     setShowHint(false);
     setShowSolution(false);
+    setRunResult(null);
+    setRunnerStatus(null);
     try {
       const res = await fetch(
         `/api/solve?language=${encodeURIComponent(targetLang)}&level=${encodeURIComponent(targetLevel)}`,
@@ -254,6 +267,33 @@ export function SolveBridgeClient({
       requestAnimationFrame(() => {
         target.selectionStart = target.selectionEnd = start + 2;
       });
+    }
+  };
+
+  const handleRunInBrowser = async () => {
+    if (!problem || !isBrowserRunnableLanguage(problem.language)) return;
+    if (!code.trim()) {
+      toast({ type: "error", title: "Write code before running." });
+      return;
+    }
+    const runnable = appendSampleTestRunner(
+      code,
+      problem.language,
+      problem.testCases[0]?.input
+    );
+    setRunningCode(true);
+    setRunnerStatus(null);
+    setRunResult(null);
+    try {
+      const output = await runCodeInBrowser(
+        problem.language,
+        runnable,
+        (msg) => setRunnerStatus(msg)
+      );
+      setRunResult(output);
+    } finally {
+      setRunningCode(false);
+      setRunnerStatus(null);
     }
   };
 
@@ -535,17 +575,52 @@ export function SolveBridgeClient({
                   >
                     Skip Problem →
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="purple"
-                    isLoading={submitting}
-                    leftIcon={<Play className="h-4 w-4" />}
-                    onClick={handleSubmit}
-                  >
-                    Submit &amp; AI Grade
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {isBrowserRunnableLanguage(problem.language) && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        isLoading={runningCode}
+                        leftIcon={<Terminal className="h-4 w-4" />}
+                        onClick={() => void handleRunInBrowser()}
+                      >
+                        Run in Browser ({problem.language === "python" ? "WASM" : "JS"})
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="purple"
+                      isLoading={submitting}
+                      leftIcon={<Play className="h-4 w-4" />}
+                      onClick={handleSubmit}
+                    >
+                      Submit &amp; AI Grade
+                    </Button>
+                  </div>
                 </div>
               </div>
+
+              {isBrowserRunnableLanguage(problem.language) ? (
+                <BrowserRunOutput
+                  result={runResult}
+                  running={runningCode}
+                  statusMessage={runnerStatus}
+                  expectedOutput={problem.testCases[0]?.output}
+                  outputMatched={
+                    runResult && !runResult.error && problem.testCases[0]?.output
+                      ? compareRunnerOutput(runResult.stdout, problem.testCases[0].output)
+                      : runResult
+                        ? false
+                        : undefined
+                  }
+                />
+              ) : (
+                <p className="text-[11px] text-muted">
+                  Live in-browser execution supports <strong>Python (Pyodide WASM)</strong> &amp;{" "}
+                  <strong>JavaScript (Web Worker)</strong>. {SOLVE_LANGUAGE_LABELS[problem.language]} code
+                  is graded by our AI Reviewer.
+                </p>
+              )}
 
               {/* AI Evaluation Result */}
               {result && (

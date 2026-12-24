@@ -19,6 +19,14 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
+import { BrowserRunOutput } from "@/components/features/BrowserRunOutput";
+import {
+  buildProgramWithPatchedLine,
+  compareRunnerOutput,
+  isBrowserRunnableLanguage,
+  runCodeInBrowser,
+  type BrowserRunResult,
+} from "@/lib/runner/browser-runner";
 import {
   DEBUG_DIFFICULTY_LABELS,
   DEBUG_LANGUAGE_LABELS,
@@ -128,6 +136,9 @@ export function DebugTodayClient({
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<DebugResult | null>(null);
   const [leaderboard, setLeaderboard] = useState<DebugLeaderboardEntry[]>([]);
+  const [runResult, setRunResult] = useState<BrowserRunResult | null>(null);
+  const [runningCode, setRunningCode] = useState(false);
+  const [runnerStatus, setRunnerStatus] = useState<string | null>(null);
 
   const [myPoints, setMyPoints] = useState(initialDebugPoints);
   const [mySolved, setMySolved] = useState(initialDebugSolved);
@@ -144,6 +155,8 @@ export function DebugTodayClient({
     setResult(null);
     setShowHint(false);
     setSelectedOption(-1);
+    setRunResult(null);
+    setRunnerStatus(null);
     try {
       const res = await fetch(
         `/api/debug?language=${encodeURIComponent(targetLang)}&difficulty=${encodeURIComponent(targetDiff)}`,
@@ -232,6 +245,36 @@ export function DebugTodayClient({
       }
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleRunInBrowser = async () => {
+    if (!challenge || !isBrowserRunnableLanguage(challenge.language)) return;
+    const candidateLine =
+      mode === "code"
+        ? editedLine
+        : selectedOption >= 0
+          ? challenge.patchOptions[selectedOption]
+          : challenge.buggyLineText;
+    const fullProgram = buildProgramWithPatchedLine(
+      challenge.codeLines,
+      challenge.bugLine,
+      candidateLine
+    );
+
+    setRunningCode(true);
+    setRunnerStatus(null);
+    setRunResult(null);
+    try {
+      const output = await runCodeInBrowser(
+        challenge.language,
+        fullProgram,
+        (msg) => setRunnerStatus(msg)
+      );
+      setRunResult(output);
+    } finally {
+      setRunningCode(false);
+      setRunnerStatus(null);
     }
   };
 
@@ -621,16 +664,50 @@ export function DebugTodayClient({
                     >
                       Skip Program →
                     </Button>
-                    <Button
-                      variant="purple"
-                      size="sm"
-                      isLoading={submitting}
-                      leftIcon={<Play className="h-4 w-4" />}
-                      onClick={handleSubmit}
-                    >
-                      Run &amp; Verify Fix
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isBrowserRunnableLanguage(challenge.language) && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          isLoading={runningCode}
+                          leftIcon={<Terminal className="h-4 w-4" />}
+                          onClick={() => void handleRunInBrowser()}
+                        >
+                          Run in Browser ({challenge.language === "python" ? "WASM" : "JS"})
+                        </Button>
+                      )}
+                      <Button
+                        variant="purple"
+                        size="sm"
+                        isLoading={submitting}
+                        leftIcon={<Play className="h-4 w-4" />}
+                        onClick={handleSubmit}
+                      >
+                        Verify Fix &amp; Claim Points
+                      </Button>
+                    </div>
                   </div>
+
+                  {isBrowserRunnableLanguage(challenge.language) ? (
+                    <BrowserRunOutput
+                      result={runResult}
+                      running={runningCode}
+                      statusMessage={runnerStatus}
+                      expectedOutput={challenge.expectedOutput}
+                      outputMatched={
+                        runResult && !runResult.error
+                          ? compareRunnerOutput(runResult.stdout, challenge.expectedOutput)
+                          : runResult
+                            ? false
+                            : undefined
+                      }
+                    />
+                  ) : (
+                    <p className="text-[11px] text-muted">
+                      Tip: Live in-browser execution runs for <strong>Python (Pyodide WASM)</strong> &amp;{" "}
+                      <strong>JavaScript (Web Worker)</strong>. C, Java, and SQL fixes are verified server-side.
+                    </p>
+                  )}
                 </div>
               )}
             </Card>
