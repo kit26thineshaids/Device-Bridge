@@ -378,6 +378,16 @@ function makeNumericQuestion(
   explanation: string
 ): QuizQuestion {
   const uniqueWrong = Array.from(new Set(distractors.filter((d) => d !== correct))).slice(0, 3);
+  let pad = 1;
+  while (uniqueWrong.length < 3) {
+    const candidate = `${correct} (+${pad})`;
+    const numMatch = correct.match(/^(\d+)(.*)$/);
+    const fallback = numMatch ? `${Number(numMatch[1]) + pad * 3}${numMatch[2]}` : candidate;
+    if (fallback !== correct && !uniqueWrong.includes(fallback)) {
+      uniqueWrong.push(fallback);
+    }
+    pad += 1;
+  }
   const options = shuffle([correct, ...uniqueWrong]) as [string, string, string, string];
   return {
     id,
