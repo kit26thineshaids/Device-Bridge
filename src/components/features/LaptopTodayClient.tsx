@@ -101,7 +101,7 @@ export function LaptopTodayClient({
             <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted">
               <span className="inline-flex items-center gap-1.5 font-mono">
                 <Terminal className="h-3.5 w-3.5 text-brand-500" />
-                source: live-world-rss
+                refresh: daily (24h auto)
               </span>
               {fetchedAt && (
                 <span className="inline-flex items-center gap-1.5">

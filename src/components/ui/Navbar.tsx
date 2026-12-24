@@ -38,6 +38,7 @@ export function Navbar({
     { href: "/", label: "Home" },
     { href: "/marketplace", label: "Marketplace" },
     { href: "/laptop-today", label: "Laptop Today" },
+    { href: "/quiz-today", label: "Quiz Today" },
     { href: "/about", label: "About" },
     { href: "/restrictions", label: "Safety & Rules" },
   ];

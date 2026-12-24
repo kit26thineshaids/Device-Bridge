@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, KeyRound, Save, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { Award, CheckCircle2, Flame, KeyRound, Save, ShieldCheck, Trophy } from "lucide-react";
+import { getQuizRank } from "@/lib/quiz/questions";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -116,6 +118,67 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
                 </span>
               </div>
             </div>
+
+            {(() => {
+              const pts = profile.quiz_points ?? 0;
+              const wins = profile.quiz_wins ?? 0;
+              const attempted = profile.quiz_attempted ?? 0;
+              const streak = profile.quiz_streak ?? 0;
+              const rank = getQuizRank(pts);
+              const pct = rank.nextThreshold
+                ? Math.min(100, Math.round((pts / rank.nextThreshold) * 100))
+                : 100;
+              return (
+                <div className="mt-4 w-full space-y-3 rounded-2xl border border-brand-200/80 bg-brand-50/50 p-4 text-left dark:border-brand-800/60 dark:bg-brand-950/40">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
+                      <Trophy className="h-4 w-4 text-amber-500" />
+                      Quiz Points
+                    </span>
+                    <span className={`font-mono text-xs font-bold ${rank.color}`}>
+                      {rank.title}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-lg bg-surface p-2">
+                      <p className="text-sm font-extrabold text-foreground">{pts}</p>
+                      <p className="text-[10px] text-muted">Points</p>
+                    </div>
+                    <div className="rounded-lg bg-surface p-2">
+                      <p className="inline-flex items-center gap-0.5 text-sm font-extrabold text-brand-600 dark:text-brand-400">
+                        <Award className="h-3 w-3" />
+                        {wins}
+                      </p>
+                      <p className="text-[10px] text-muted">Won / {attempted}</p>
+                    </div>
+                    <div className="rounded-lg bg-surface p-2">
+                      <p className="inline-flex items-center gap-0.5 text-sm font-extrabold text-orange-500">
+                        <Flame className="h-3 w-3" />
+                        {streak}
+                      </p>
+                      <p className="text-[10px] text-muted">Streak</p>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="mb-1 flex justify-between text-[10px] text-muted">
+                      <span>Rank Progress</span>
+                      <span>{rank.nextThreshold ? `${pts} / ${rank.nextThreshold}` : "MAX"}</span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                      <div
+                        className="h-full rounded-full bg-brand-600 transition-all"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                  <Link href="/quiz-today" className="block">
+                    <Button size="sm" variant="primary" className="w-full">
+                      Play Quiz Today &amp; Earn Points →
+                    </Button>
+                  </Link>
+                </div>
+              );
+            })()}
           </div>
         </Card>
 

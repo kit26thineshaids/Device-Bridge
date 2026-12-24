@@ -40,7 +40,7 @@ export default async function LaptopTodayPage() {
   const newestFetchedMs = items[0]?.fetched_at
     ? new Date(items[0].fetched_at).getTime()
     : 0;
-  const isStale = Date.now() - newestFetchedMs > 6 * 60 * 60 * 1000;
+  const isStale = Date.now() - newestFetchedMs > 24 * 60 * 60 * 1000;
 
   if (items.length === 0 || isStale) {
     const raw = await fetchOuterWorldLaptopNews(12);

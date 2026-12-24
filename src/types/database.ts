@@ -59,6 +59,10 @@ export interface Profile {
   restriction_reason: string | null;
   restricted_until: string | null;
   warning_count: number;
+  quiz_points?: number;
+  quiz_wins?: number;
+  quiz_attempted?: number;
+  quiz_streak?: number;
   e2ee_public_key: string | null;
   created_at: string;
   updated_at: string;
