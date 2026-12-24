@@ -304,6 +304,13 @@ export function DebugTodayClient({
               Easy +15 &bull; Medium +25 &bull; Hard +40 &bull; +10 direct code
               fix &bull; +10 no hint &bull; +15 every 3-streak
             </p>
+            <div className="mt-3">
+              <Link href="/bio-debug">
+                <Button size="sm" variant="outline">
+                  Biology Student? Try Bio Lab Debug →
+                </Button>
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

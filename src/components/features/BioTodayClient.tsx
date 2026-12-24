@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import {
+  Beaker,
   Brain,
   Dna,
   ExternalLink,
@@ -125,14 +127,21 @@ export function BioTodayClient({
             </div>
           </div>
 
-          <Button
-            variant="primary"
-            isLoading={refreshing}
-            leftIcon={<RefreshCw className="h-4 w-4" />}
-            onClick={handleRefresh}
-          >
-            Analyze Latest Bio News
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/bio-debug">
+              <Button variant="secondary" leftIcon={<Beaker className="h-4 w-4" />}>
+                Open Bio Debug Lab →
+              </Button>
+            </Link>
+            <Button
+              variant="primary"
+              isLoading={refreshing}
+              leftIcon={<RefreshCw className="h-4 w-4" />}
+              onClick={handleRefresh}
+            >
+              Analyze Latest Bio News
+            </Button>
+          </div>
         </div>
       </div>
 

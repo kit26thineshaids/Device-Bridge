@@ -19,6 +19,7 @@ Device Bridge Platform Facts:
 - Learning & Coding Arenas (all earn Profile Points and live leaderboards):
   • Laptop Today (/laptop-today): daily world laptop news analyzed by AI bot.
   • Bio Today (/bio-today): daily biology, genetics/CRISPR, vaccine, neuroscience, biotech & ecology news analyzed for life-science students.
+  • Bio Debug (/bio-debug): interactive biology lab error simulator (PCR, Punnett, food web, enzyme, buffer pH dilution, clinical diagnosis) + built-in Dilution, Molarity, BMI & Hardy-Weinberg calculators earning Profile Points.
   • Quiz Today (/quiz-today): 100,000+ tech quiz questions (Hardware, Coding, Networking, Security, AI, Green Tech).
   • Debug Today (/debug-today): unlimited buggy programs in Python, JavaScript, C, Java, and SQL.
   • Solve Bridge (/solve-bridge): unlimited coding programs across 9 languages classified by AI level (Beginner, Intermediate, Advanced, Expert).
@@ -112,6 +113,15 @@ export async function generateStudentChatReply(params: {
     return {
       reply:
         "Head to Solve Bridge (/solve-bridge) to code unlimited programs across 9 languages (Python, JavaScript, TypeScript, Java, C, C++, Go, Rust, SQL) classified by AI level (Beginner +20, Intermediate +35, Advanced +55, Expert +80, plus +10 no-hint bonus & +20 every 3-streak). All points combine on your Profile!",
+      suggestedLaptopIds: [],
+      mode: "builtin",
+    };
+  }
+
+  if (q.includes("bio debug") || q.includes("pcr") || q.includes("punnett") || q.includes("enzyme") || q.includes("molarity") || q.includes("dilution") || q.includes("hardy")) {
+    return {
+      reply:
+        "Open Bio Debug (/bio-debug) to fix PCR protocols, Punnett crosses, food web energy laws, enzyme graphs, buffer pH dilutions, and clinical cases — with built-in C₁V₁ = C₂V₂, Molarity, BMI, and Hardy-Weinberg calculators! All points save directly to your Profile.",
       suggestedLaptopIds: [],
       mode: "builtin",
     };

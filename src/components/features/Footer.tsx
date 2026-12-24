@@ -39,6 +39,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/bio-debug" className="hover:text-brand-600">
+                  Bio Debug (Lab Case Detective)
+                </Link>
+              </li>
+              <li>
                 <Link href="/quiz-today" className="hover:text-brand-600">
                   Quiz Today (Earn Points)
                 </Link>
