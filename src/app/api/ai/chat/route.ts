@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { chatMessageSchema } from "@/lib/validation/schemas";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { getCurrentSessionProfile } from "@/lib/auth/session";
-import { isGeminiConfigured } from "@/lib/env.server";
 import { enforceModeration, listMarketplaceLaptops } from "@/lib/data/platform";
 import { generateStudentChatReply } from "@/lib/ai/gemini";
 import { moderateContentWithGemini } from "@/lib/ai/moderation";
@@ -49,13 +48,6 @@ export async function POST(request: Request) {
           severity: moderation.severity,
         },
         { status: 422 }
-      );
-    }
-
-    if (!isGeminiConfigured()) {
-      return NextResponse.json(
-        { error: "AI Assistant requires GEMINI_API_KEY to be configured on the server." },
-        { status: 503 }
       );
     }
 
