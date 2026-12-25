@@ -3,14 +3,12 @@ import Link from "next/link";
 import {
   ArrowRight,
   Cpu,
-  Globe2,
   GraduationCap,
   HeartHandshake,
   Laptop,
   Lock,
   Monitor,
   Recycle,
-  Scale,
   ShieldCheck,
   Terminal,
 } from "lucide-react";
@@ -197,51 +195,6 @@ export default async function HomePage() {
               </div>
             </Card>
           ))}
-        </div>
-      </section>
-
-      {/* Mission & SDG 10 / SDG 12 */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-10 max-w-2xl">
-          <Badge variant="blue">Our Mission</Badge>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
-            Digital Equity Meets Circular Computing
-          </h2>
-          <p className="mt-2 text-muted">
-            No student should fall behind in programming, data science, or online coursework because
-            they lack a reliable computer—while working laptops sit unused in closets and IT closets.
-          </p>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2">
-          <Card className="border-brand-200/80 bg-gradient-to-br from-brand-50/70 to-surface p-7 dark:border-brand-900 dark:from-brand-950/30">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white">
-              <Scale className="h-6 w-6" />
-            </div>
-            <Badge variant="blue">UN SDG 10</Badge>
-            <h3 className="mt-2 text-xl font-bold text-foreground">
-              Reduced Inequalities
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              Removes financial barriers to technical education by matching verified students with
-              zero-cost semester loans and permanent donations—paired with AI-assisted spec matching
-              for their exact academic branch.
-            </p>
-          </Card>
-
-          <Card className="border-accent-200/80 bg-gradient-to-br from-accent-50/70 to-surface p-7 dark:border-accent-900 dark:from-accent-950/30">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-600 text-white">
-              <Globe2 className="h-6 w-6" />
-            </div>
-            <Badge variant="purple">UN SDG 12</Badge>
-            <h3 className="mt-2 text-xl font-bold text-foreground">
-              Responsible Consumption and Production
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              Extends the productive lifecycle of alumni, faculty, and corporate laptops, cutting
-              campus e-waste through structured lending cycles, return countdowns, and audit logs.
-            </p>
-          </Card>
         </div>
       </section>
 
