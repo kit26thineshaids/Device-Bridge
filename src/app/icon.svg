@@ -1,16 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
-    <linearGradient id="db-grad" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="db-bridge-grad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0284c7" />
-      <stop offset="50%" stop-color="#0ea5e9" />
-      <stop offset="100%" stop-color="#06b6d4" />
+      <stop offset="52%" stop-color="#0891b2" />
+      <stop offset="100%" stop-color="#10b981" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#db-grad)" />
-  <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="12" y="16" width="40" height="26" rx="4" />
-    <path d="M8 50h48" />
-    <path d="M24 29h16" />
-    <path d="M32 21v16" />
+  <rect width="64" height="64" rx="16" fill="url(#db-bridge-grad)" />
+  <g fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 42C15 22 49 22 54 42" />
+    <path d="M8 42h48" />
+    <path d="M32 25v17" stroke-width="3.6" />
   </g>
+  <circle cx="13" cy="42" r="4.2" fill="#ffffff" />
+  <circle cx="51" cy="42" r="4.2" fill="#ffffff" />
+  <circle cx="32" cy="17.5" r="3.8" fill="#ffffff" />
 </svg>
