@@ -40,12 +40,21 @@ export const metadata: Metadata = {
     title: "Device Bridge Platform | Bridging the Laptop Access Gap",
     description:
       "Zero-fee laptop lending and donations connecting college students with donors, faculty, alumni, and IT partners. AI-moderated & E2EE secured.",
+    images: [
+      {
+        url: "/logo.png",
+        width: 1536,
+        height: 1024,
+        alt: "Device Bridge — Connect • Manage • Empower",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Device Bridge Platform | Bridging the Laptop Access Gap",
     description:
       "Zero-fee laptop lending and donations connecting college students with donors, faculty, alumni, and IT partners.",
+    images: ["/logo.png"],
   },
   robots: {
     index: true,
