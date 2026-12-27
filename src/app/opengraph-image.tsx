@@ -24,50 +24,37 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
-          <div
-            style={{
-              width: "60px",
-              height: "60px",
-              borderRadius: "16px",
-              background: "#020805",
-              border: "3px solid #00ff88",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
+          <svg
+            width="64"
+            height="64"
+            viewBox="0 0 64 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
           >
-            <svg
-              width="38"
-              height="38"
-              viewBox="0 0 32 32"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M5 21C7.5 11 24.5 11 27 21"
-                stroke="#00ff88"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-              />
-              <path
-                d="M3.5 21h25"
-                stroke="#00ff88"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-              />
-              <path
-                d="M16 12.5v8.5"
-                stroke="#00ff88"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              <circle cx="6.5" cy="21" r="2.3" fill="#00ff88" />
-              <circle cx="25.5" cy="21" r="2.3" fill="#00ff88" />
-              <circle cx="16" cy="9" r="2.1" fill="#00ff88" />
-            </svg>
-          </div>
-          <div style={{ fontSize: "28px", fontWeight: 800, letterSpacing: "0.08em", color: "#00ff88" }}>
-            DEVICE_BRIDGE // ROOT
+            <path
+              d="M32 6L55 19.2V44.8L32 58L9 44.8V19.2L32 6Z"
+              fill="#020805"
+              stroke="#00ff88"
+              strokeWidth="4"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M21 24L31 32L21 40"
+              stroke="#00ff88"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M34 40H44"
+              stroke="#22d3ee"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+            />
+            <circle cx="32" cy="6" r="3" fill="#00ff88" />
+          </svg>
+          <div style={{ fontSize: "30px", fontWeight: 900, letterSpacing: "0.08em", color: "#00ff88" }}>
+            DEVICEBRIDGE // &gt;_
           </div>
         </div>
 

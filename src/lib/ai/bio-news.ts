@@ -74,8 +74,10 @@ function isSafeHttpsUrl(url: string): boolean {
 export async function fetchOuterWorldBioNews(maxItems = 12): Promise<RawRssItem[]> {
   const collected: RawRssItem[] = [];
   const seenUrls = new Set<string>();
+  const perFeedCap = Math.max(1, Math.ceil(maxItems / BIO_RSS_FEEDS.length));
 
   for (const feedUrl of BIO_RSS_FEEDS) {
+    let feedCount = 0;
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 8000);
@@ -121,8 +123,9 @@ export async function fetchOuterWorldBioNews(maxItems = 12): Promise<RawRssItem[
           description: cleanSummary,
           pubDate: rawDate,
         });
+        feedCount += 1;
 
-        if (collected.length >= maxItems) break;
+        if (feedCount >= perFeedCap || collected.length >= maxItems) break;
       }
     } catch {
       // Skip failing feed and continue

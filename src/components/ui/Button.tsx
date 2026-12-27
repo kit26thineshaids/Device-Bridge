@@ -35,9 +35,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       secondary:
         "bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-950/60 dark:text-brand-300 dark:hover:bg-brand-900/60",
       outline:
-        "border border-slate-300 bg-surface text-foreground hover:bg-surface-elevated dark:border-slate-700",
+        "border border-border bg-surface text-foreground hover:bg-surface-elevated",
       ghost:
-        "bg-transparent text-foreground hover:bg-slate-100 dark:hover:bg-slate-800",
+        "bg-transparent text-foreground hover:bg-surface-elevated",
       danger:
         "bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500 shadow-sm",
     };

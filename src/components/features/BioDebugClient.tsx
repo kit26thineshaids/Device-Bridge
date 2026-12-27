@@ -215,17 +215,28 @@ export function BioDebugClient({
           ? `Lab Error Fixed! +${data.pointsEarned} pts`
           : "Not quite — review the explanation & try the next case!",
       });
+      // Silently refresh leaderboard
+      const lbRes = await fetch(
+        `/api/bio-debug?topic=${encodeURIComponent(topic)}&difficulty=${encodeURIComponent(difficulty)}`,
+        { cache: "no-store" }
+      );
+      if (lbRes.ok) {
+        const lbJson = (await lbRes.json()) as { leaderboard?: BioLeaderboardEntry[] };
+        if (lbJson.leaderboard) setLeaderboard(lbJson.leaderboard);
+      }
     } finally {
       setSubmitting(false);
     }
   };
 
   const dilV1 =
-    Number(c1) > 0 && Number(c2) >= 0 && Number(v2) >= 0
+    Number(c1) > 0 && Number(c2) >= 0 && Number(v2) >= 0 && Number.isFinite((Number(c2) * Number(v2)) / Number(c1))
       ? ((Number(c2) * Number(v2)) / Number(c1)).toFixed(2)
       : "—";
   const molarityVal =
-    Number(liters) > 0 ? (Number(moles) / Number(liters)).toFixed(3) : "—";
+    Number(liters) > 0 && Number.isFinite(Number(moles) / Number(liters))
+      ? (Number(moles) / Number(liters)).toFixed(3)
+      : "—";
   const bmiNum =
     Number(heightCm) > 0
       ? Number(weightKg) / Math.pow(Number(heightCm) / 100, 2)

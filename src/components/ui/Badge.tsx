@@ -20,7 +20,7 @@ export function Badge({
 }: BadgeProps) {
   const variants: Record<NonNullable<BadgeProps["variant"]>, string> = {
     default:
-      "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+      "bg-surface-elevated text-muted",
     blue: "bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300",
     purple:
       "bg-accent-100 text-accent-800 dark:bg-accent-950 dark:text-accent-300",
@@ -30,7 +30,7 @@ export function Badge({
       "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
     red: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300",
     outline:
-      "border border-slate-300 text-foreground dark:border-slate-700",
+      "border border-border text-foreground",
   };
 
   return (

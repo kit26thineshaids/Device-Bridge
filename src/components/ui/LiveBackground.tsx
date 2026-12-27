@@ -50,6 +50,9 @@ export function LiveBackground() {
     resize();
 
     const isDark = theme === "dark";
+    // Clear immediately on theme switch so opposite-theme trails never linger
+    ctx.fillStyle = isDark ? "#020805" : "#f0fdf6";
+    ctx.fillRect(0, 0, width, height);
 
     const draw = () => {
       if (paused) return;

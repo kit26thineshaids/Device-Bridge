@@ -54,7 +54,7 @@ export function Navbar({
         : "/dashboard/student";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-surface/85 backdrop-blur-md dark:border-slate-800/80">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-4 lg:gap-5">
           <Link href="/" className="shrink-0">
@@ -71,7 +71,7 @@ export function Navbar({
                     "whitespace-nowrap rounded-xl px-1.5 py-2 text-xs font-medium transition-colors xl:px-2.5 xl:text-[13px]",
                     active
                       ? "bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300"
-                      : "text-muted hover:bg-slate-100 hover:text-foreground dark:hover:bg-slate-800/70"
+                      : "text-muted hover:bg-surface-elevated hover:text-foreground"
                   )}
                 >
                   {link.label}
@@ -154,6 +154,13 @@ export function Navbar({
                 {link.label}
               </Link>
             ))}
+            <Link
+              href="/bio-debug"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-elevated"
+            >
+              Bio Debug Lab
+            </Link>
             <hr className="my-2 border-slate-200 dark:border-slate-800" />
             {profile ? (
               <>
