@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
-    <linearGradient id="db-bridge-grad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0284c7" />
-      <stop offset="52%" stop-color="#0891b2" />
-      <stop offset="100%" stop-color="#10b981" />
+    <linearGradient id="db-hacker-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00ff88" />
+      <stop offset="100%" stop-color="#06b6d4" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#db-bridge-grad)" />
-  <g fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M10 42C15 22 49 22 54 42" />
-    <path d="M8 42h48" />
-    <path d="M32 25v17" stroke-width="3.6" />
+  <rect width="64" height="64" rx="16" fill="url(#db-hacker-ring)" />
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="#020805" />
+  <g fill="none" stroke="#00ff88" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 42C16.5 23 47.5 23 52 42" />
+    <path d="M10 42h44" />
+    <path d="M32 25.5v16.5" stroke-width="3.4" />
   </g>
-  <circle cx="13" cy="42" r="4.2" fill="#ffffff" />
-  <circle cx="51" cy="42" r="4.2" fill="#ffffff" />
-  <circle cx="32" cy="17.5" r="3.8" fill="#ffffff" />
+  <circle cx="14.5" cy="42" r="4" fill="#00ff88" />
+  <circle cx="49.5" cy="42" r="4" fill="#00ff88" />
+  <circle cx="32" cy="18" r="3.6" fill="#00ff88" />
 </svg>

@@ -3,18 +3,12 @@
 import React, { useEffect, useRef } from "react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 
-interface NodePoint {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  r: number;
-  hue: 0 | 1 | 2;
-}
+const GLYPHS = "01010110ABCDEF>#$_/\\{}[]<>";
 
 /**
- * Interactive live computer-network background canvas.
- * Adapts to light/dark mode, mouse movement, visibility, and reduced-motion preferences.
+ * Live Hacker Matrix Digital Rain background canvas.
+ * Stays subtle behind cards for crisp readability, pauses when tab is hidden,
+ * and respects prefers-reduced-motion.
  */
 export function LiveBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -32,122 +26,90 @@ export function LiveBackground() {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let rafId = 0;
+    let timerId: number | null = null;
     let paused = false;
-    const mouse = { x: -9999, y: -9999 };
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const fontSize = 14;
+    let columns = Math.ceil(width / fontSize);
+    let drops: number[] = [];
+
+    const initDrops = () => {
+      columns = Math.ceil(width / fontSize);
+      drops = Array.from({ length: columns }, () =>
+        Math.floor(Math.random() * -(height / fontSize))
+      );
+    };
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = width;
+      canvas.height = height;
+      initDrops();
     };
     resize();
 
-    const count = Math.min(48, Math.max(20, Math.floor((width * height) / 36000)));
-    const nodes: NodePoint[] = Array.from({ length: count }, (_, idx) => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.42,
-      vy: (Math.random() - 0.5) * 0.42,
-      r: 1.4 + Math.random() * 1.6,
-      hue: (idx % 3) as 0 | 1 | 2,
-    }));
-
     const isDark = theme === "dark";
-    const colors = isDark
-      ? ["56, 189, 248", "34, 211, 238", "52, 211, 153"]
-      : ["2, 132, 199", "8, 145, 178", "16, 185, 129"];
 
-    const drawFrame = () => {
-      ctx.clearRect(0, 0, width, height);
-      const maxDist = 135;
+    const draw = () => {
+      if (paused) return;
 
-      for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i];
-        if (!prefersReduced) {
-          a.x += a.vx;
-          a.y += a.vy;
-          if (a.x <= 0 || a.x >= width) a.vx *= -1;
-          if (a.y <= 0 || a.y >= height) a.vy *= -1;
-        }
+      // Soft trail fade
+      ctx.fillStyle = isDark
+        ? "rgba(2, 8, 5, 0.08)"
+        : "rgba(240, 253, 246, 0.14)";
+      ctx.fillRect(0, 0, width, height);
 
-        // Draw connecting circuit lines
-        for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * (isDark ? 0.16 : 0.1);
-            ctx.strokeStyle = `rgba(${colors[a.hue]}, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
+      ctx.font = `${fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+
+      for (let i = 0; i < drops.length; i++) {
+        // Sparse columns keep text readable and sleek
+        if (i % 2 === 1) continue;
+
+        const char = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+
+        if (y > -fontSize && y < height + fontSize) {
+          // Bright leading glyph
+          ctx.fillStyle = isDark
+            ? "rgba(0, 255, 136, 0.28)"
+            : "rgba(5, 150, 105, 0.18)";
+          ctx.fillText(char, x, y);
+
+          // Trailing emerald glyph
+          if (y - fontSize > 0) {
+            ctx.fillStyle = isDark
+              ? "rgba(16, 185, 129, 0.12)"
+              : "rgba(16, 185, 129, 0.08)";
+            ctx.fillText(GLYPHS[(i + drops[i]) % GLYPHS.length], x, y - fontSize);
           }
         }
 
-        // Connect subtly to cursor on desktop
-        const mdx = a.x - mouse.x;
-        const mdy = a.y - mouse.y;
-        const mdist = Math.hypot(mdx, mdy);
-        if (mdist < 165) {
-          const alpha = (1 - mdist / 165) * (isDark ? 0.28 : 0.18);
-          ctx.strokeStyle = `rgba(${colors[1]}, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.stroke();
+        if (y > height && Math.random() > 0.965) {
+          drops[i] = Math.floor(Math.random() * -20);
         }
-
-        ctx.fillStyle = `rgba(${colors[a.hue]}, ${isDark ? 0.45 : 0.28})`;
-        ctx.beginPath();
-        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-        ctx.fill();
+        drops[i] += 1;
       }
     };
 
-    const tick = () => {
-      if (paused) return;
-      drawFrame();
-      if (!prefersReduced) {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    };
+    if (!prefersReduced) {
+      timerId = window.setInterval(draw, 58);
+    } else {
+      // Static subtle snapshot for reduced motion users
+      for (let k = 0; k < 18; k++) draw();
+    }
 
-    const onMove = (e: MouseEvent) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    };
-    const onLeave = () => {
-      mouse.x = -9999;
-      mouse.y = -9999;
-    };
     const onVisibility = () => {
       paused = document.hidden;
-      if (!paused && !prefersReduced) {
-        rafId = window.requestAnimationFrame(tick);
-      }
     };
 
     window.addEventListener("resize", resize);
-    window.addEventListener("mousemove", onMove, { passive: true });
-    window.addEventListener("mouseleave", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
 
-    tick();
-
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (timerId !== null) window.clearInterval(timerId);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [theme]);
@@ -156,7 +118,7 @@ export function LiveBackground() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 opacity-90"
+      className="pointer-events-none fixed inset-0 z-0 opacity-95"
     />
   );
 }

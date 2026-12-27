@@ -3,23 +3,23 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: 244 247 251;
+  --bg-primary: 240 253 246;
   --bg-surface: 255 255 255;
-  --bg-elevated: 234 241 248;
-  --text-primary: 12 18 28;
-  --text-muted: 71 85 105;
-  --border-color: 213 223 236;
-  --grid-line: rgba(14, 165, 233, 0.11);
+  --bg-elevated: 220 252 234;
+  --text-primary: 4 26 16;
+  --text-muted: 32 88 62;
+  --border-color: 167 243 208;
+  --grid-line: rgba(5, 150, 105, 0.1);
 }
 
 .dark {
-  --bg-primary: 6 9 15;
-  --bg-surface: 11 17 27;
-  --bg-elevated: 17 26 40;
-  --text-primary: 241 245 249;
-  --text-muted: 148 163 184;
-  --border-color: 30 41 59;
-  --grid-line: rgba(56, 189, 248, 0.09);
+  --bg-primary: 2 8 5;
+  --bg-surface: 6 16 11;
+  --bg-elevated: 10 26 18;
+  --text-primary: 220 255 234;
+  --text-muted: 116 184 146;
+  --border-color: 16 64 42;
+  --grid-line: rgba(0, 255, 136, 0.08);
 }
 
 * {
@@ -34,6 +34,14 @@ body {
   background-color: rgb(var(--bg-primary));
   color: rgb(var(--text-primary));
   font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+.dark body {
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% -10%,
+    rgba(0, 255, 136, 0.08),
+    transparent 60%
+  );
 }
 
 @keyframes grid-drift {
@@ -111,25 +119,25 @@ body {
 }
 
 .gradient-brand {
-  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 50%, #06b6d4 100%);
+  background: linear-gradient(135deg, #047857 0%, #059669 50%, #00c97a 100%);
   background-size: 180% 180%;
-  animation: text-shimmer 8s ease-in-out infinite;
+  animation: text-shimmer 7s ease-in-out infinite;
 }
 
 .gradient-text {
-  background: linear-gradient(120deg, #0284c7 0%, #0891b2 40%, #10b981 75%, #0284c7 100%);
+  background: linear-gradient(120deg, #047857 0%, #059669 40%, #00b870 75%, #047857 100%);
   background-size: 240% 240%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: text-shimmer 7s ease-in-out infinite;
+  animation: text-shimmer 6s ease-in-out infinite;
 }
 
 .dark .gradient-text {
-  background: linear-gradient(120deg, #38bdf8 0%, #22d3ee 40%, #34d399 75%, #38bdf8 100%);
+  background: linear-gradient(120deg, #00ff88 0%, #34d399 42%, #22d3ee 75%, #00ff88 100%);
   background-size: 240% 240%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: text-shimmer 7s ease-in-out infinite;
+  animation: text-shimmer 6s ease-in-out infinite;
 }
 
 .live-orb-a {
@@ -142,22 +150,23 @@ body {
 
 .live-cursor {
   display: inline-block;
-  width: 0.55ch;
+  width: 0.6ch;
   height: 1em;
-  margin-left: 2px;
+  margin-left: 3px;
   vertical-align: -0.15em;
   background-color: currentColor;
-  animation: cursor-blink 1s steps(1) infinite;
+  box-shadow: 0 0 8px currentColor;
+  animation: cursor-blink 0.9s steps(1) infinite;
 }
 
 .live-scanline {
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(56, 189, 248, 0.08) 50%,
+    rgba(0, 255, 136, 0.14) 50%,
     transparent 100%
   );
-  animation: scanline-sweep 6s linear infinite;
+  animation: scanline-sweep 5s linear infinite;
 }
 
 .live-ticker-track {
