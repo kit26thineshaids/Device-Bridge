@@ -332,7 +332,6 @@ jobs:
             - **Windows Portable (no install):** `DeviceBridge-Windows-Portable.exe`
             - **macOS (`.dmg`):** `DeviceBridge-macOS.dmg`
             - **Linux (`.AppImage`):** `DeviceBridge-Linux.AppImage`
-            - **Android APK:** https://github.com/kit26thineshaids/Device-Bridge/releases/latest/download/DeviceBridge.apk
             - **Download Hub:** https://device-bridge-tau.vercel.app/download
 
             *Built automatically from open-source code via GitHub Actions (Electron 33, contextIsolation + sandbox enabled, persistent sessions). Unsigned installers may show a SmartScreen/Gatekeeper prompt — click "More info → Run anyway" on Windows or right-click → Open on macOS.*

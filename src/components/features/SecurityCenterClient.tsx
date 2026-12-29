@@ -354,16 +354,16 @@ export function SecurityCenterClient({ profile }: { profile: Profile | null }) {
       detail: "Automated 18+ moderation, 2-day return warning & due-date account lock.",
     },
     {
-      label: "Android APK & Desktop Sandboxing",
+      label: "Web, Mobile PWA & Desktop Sandboxing",
       status: "HARDENED",
       variant: "green" as const,
-      detail: "Strict allowlist (no wildcard *.vercel.app), no file:// access, safe protocol filter.",
+      detail: "Strict allowlist (no wildcard *.vercel.app), no file:// access, safe protocol filter. Standalone Android APK is paused for maintenance.",
     },
     {
       label: "Installer Code Signing",
       status: "TRANSPARENT",
       variant: "amber" as const,
-      detail: "APK is debug-signed & PC installers are unsigned (open-source GitHub Actions builds).",
+      detail: "Desktop installers are unsigned open-source GitHub Actions builds. Android APK is currently under maintenance.",
     },
   ];
 
@@ -586,7 +586,7 @@ export function SecurityCenterClient({ profile }: { profile: Profile | null }) {
                 <h2 className="text-lg font-bold text-foreground">Export Encrypted Key Backup</h2>
               </div>
               <p className="mt-1.5 text-xs text-muted">
-                Move your private E2EE key safely between your PC, browser, and Android APK.
+                Move your private E2EE key safely between your PC, browsers, and mobile Web App.
                 Encrypted locally with <strong>PBKDF2-SHA256 (310,000 rounds) + AES-256-GCM</strong>.
               </p>
               <input
@@ -876,9 +876,9 @@ export function SecurityCenterClient({ profile }: { profile: Profile | null }) {
                 switch devices, and click <strong>Wipe Local Key</strong> on shared lab PCs.
               </li>
               <li>
-                <strong>Desktop &amp; Android Builds:</strong> Built transparently from open-source
-                GitHub Actions workflows; unsigned PC installers and debug-signed APKs show standard
-                OS install prompts.
+                <strong>Desktop Builds:</strong> Built transparently from open-source
+                GitHub Actions workflows; unsigned PC installers show standard OS install prompts.
+                The standalone Android APK is temporarily paused for maintenance.
               </li>
             </ul>
           </Card>

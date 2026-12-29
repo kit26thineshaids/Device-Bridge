@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Smartphone,
   Terminal,
+  Wrench,
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -24,8 +25,6 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-const APK_DIRECT_URL =
-  "https://github.com/kit26thineshaids/Device-Bridge/releases/latest/download/DeviceBridge.apk";
 const WIN_SETUP_URL =
   "https://github.com/kit26thineshaids/Device-Bridge/releases/download/desktop-latest/DeviceBridge-Windows-Setup.exe";
 const WIN_PORTABLE_URL =
@@ -86,8 +85,8 @@ export function DownloadAppClient() {
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
               Run Device Bridge natively on <strong>Windows PC</strong>,{" "}
-              <strong>macOS</strong>, <strong>Linux</strong>,{" "}
-              <strong>Android (APK)</strong>, and <strong>iPhone / iPad</strong>.
+              <strong>macOS</strong>, <strong>Linux</strong>, and{" "}
+              <strong>iPhone / iPad / Android browsers (Web App)</strong>.
               Synced live with every laptop listing, coding arena, AI news feed, and
               bio lab tool.
             </p>
@@ -98,19 +97,10 @@ export function DownloadAppClient() {
                   Download for Windows (.exe)
                 </Button>
               </a>
-              <a href={APK_DIRECT_URL} rel="noopener noreferrer">
-                <Button
-                  size="lg"
-                  variant="purple"
-                  leftIcon={<Download className="h-4 w-4" />}
-                >
-                  Download Android APK
-                </Button>
-              </a>
               {deferredPrompt && !installed && (
                 <Button
                   size="lg"
-                  variant="secondary"
+                  variant="purple"
                   leftIcon={<Laptop className="h-4 w-4" />}
                   onClick={() => void handlePwaInstall()}
                 >
@@ -222,20 +212,25 @@ export function DownloadAppClient() {
         Mobile &amp; Instant Web App
       </h2>
       <div className="grid gap-5 md:grid-cols-3">
-        <Card className="space-y-3 p-6">
-          <h3 className="text-base font-bold text-foreground">Android (APK v1.1)</h3>
-          <ol className="list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-muted">
-            <li>Tap <strong>Download Android APK</strong>.</li>
-            <li>Open <code className="text-foreground">DeviceBridge.apk</code>.</li>
-            <li>Allow <strong>Install from unknown sources</strong>.</li>
-            <li>Tap <strong>Install</strong> &amp; launch.</li>
-          </ol>
-          <a
-            href={APK_DIRECT_URL}
-            className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-brand-400 hover:underline"
+        <Card className="space-y-3 border-amber-500/35 bg-amber-500/5 p-6">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-base font-bold text-foreground">Android App</h3>
+            <Badge variant="amber" className="font-mono text-[10px]">
+              <Wrench className="h-3 w-3" /> Maintenance
+            </Badge>
+          </div>
+          <p className="text-xs leading-relaxed text-muted">
+            The standalone Android APK is temporarily disabled for maintenance. On
+            Android, open <strong>device-bridge-tau.vercel.app</strong> in Chrome and tap{" "}
+            <strong>Add to Home Screen</strong> / <strong>Install App</strong> to use the
+            full app right now.
+          </p>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-amber-400 hover:underline"
           >
-            Direct APK Download <ArrowRight className="h-3.5 w-3.5" />
-          </a>
+            Open Web App Instead <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </Card>
 
         <Card className="space-y-3 p-6">
@@ -283,8 +278,8 @@ export function DownloadAppClient() {
           <div className="text-xs leading-relaxed text-muted">
             <strong className="text-foreground">Open-Source Cloud Builds:</strong>{" "}
             Desktop apps are built with <strong>Electron 33</strong> (sandbox &amp;
-            contextIsolation enabled) and the Android APK with <strong>Capacitor 7</strong>{" "}
-            directly from our public GitHub repository. Unsigned installers may trigger
+            contextIsolation enabled) directly from our public GitHub repository.
+            The Android APK is currently under maintenance. Unsigned installers may trigger
             Windows SmartScreen (<em>More info → Run anyway</em>) or macOS Gatekeeper
             (<em>Right-click → Open</em>).
           </div>

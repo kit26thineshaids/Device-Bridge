@@ -1,13 +1,8 @@
-name: Build Android APK
+name: Build Android APK (Paused for Maintenance)
 
+# Automatic push builds paused while Android APK is under maintenance.
+# Trigger manually via Actions -> "Build Android APK" -> "Run workflow" when ready.
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/android-apk.yml"
-      - "capacitor.config.ts"
-      - "public/icons/**"
-      - "src/app/manifest.ts"
   workflow_dispatch:
 
 permissions:
