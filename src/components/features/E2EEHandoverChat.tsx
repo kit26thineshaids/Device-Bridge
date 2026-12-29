@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Lock, Send, ShieldCheck } from "lucide-react";
 import {
+  computeSafetyNumber,
   decryptHandoverMessage,
   encryptHandoverMessage,
   getOrCreateUserKeyPair,
@@ -40,6 +41,7 @@ export function E2EEHandoverChat({
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [statusNote, setStatusNote] = useState<string | null>(null);
+  const [safetyNumber, setSafetyNumber] = useState<string | null>(null);
   const [myKeys, setMyKeys] = useState<{
     publicKeyJwk: JsonWebKey;
     privateKeyJwk: JsonWebKey;
@@ -141,6 +143,27 @@ export function E2EEHandoverChat({
     void loadMessages();
   }, [loadMessages]);
 
+  useEffect(() => {
+    let active = true;
+    async function calcSafety() {
+      if (!myKeys || !peerPublicKeyString) {
+        if (active) setSafetyNumber(null);
+        return;
+      }
+      try {
+        const peerJwk = JSON.parse(peerPublicKeyString) as JsonWebKey;
+        const sn = await computeSafetyNumber(myKeys.publicKeyJwk, peerJwk);
+        if (active) setSafetyNumber(sn);
+      } catch {
+        if (active) setSafetyNumber(null);
+      }
+    }
+    void calcSafety();
+    return () => {
+      active = false;
+    };
+  }, [myKeys, peerPublicKeyString]);
+
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!draft.trim() || !myKeys) return;
@@ -200,6 +223,19 @@ export function E2EEHandoverChat({
           <ShieldCheck className="h-3 w-3" /> ECDH P-256 + AES-GCM
         </Badge>
       </div>
+      {safetyNumber && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-2.5 py-1.5 text-[10px]">
+          <span className="font-mono text-emerald-700 dark:text-emerald-300">
+            Safety #: {safetyNumber}
+          </span>
+          <a
+            href="/security"
+            className="font-semibold text-brand-600 underline hover:opacity-80 dark:text-brand-400"
+          >
+            Security Center
+          </a>
+        </div>
+      )}
 
       <div className="max-h-44 space-y-2 overflow-y-auto rounded-lg bg-surface p-2.5 text-xs">
         {rows.length === 0 ? (

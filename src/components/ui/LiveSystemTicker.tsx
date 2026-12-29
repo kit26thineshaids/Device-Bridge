@@ -23,6 +23,7 @@ const TICKER_ITEMS = [
   { href: "/quiz-today", label: "Quiz Today: 100,000+ Questions & Points", icon: Trophy },
   { href: "/debug-today", label: "Debug Today: Live JS Worker + Python WASM", icon: Bug },
   { href: "/solve-bridge", label: "Solve Bridge: 9 Languages AI Coding Arena", icon: BrainCircuit },
+  { href: "/security", label: "Security Center: E2EE Key Manager, Safety Numbers & AES-256 Vault", icon: Lock },
   { href: "/restrictions", label: "18+ AI Safety Bot & E2EE Handover Chat", icon: ShieldCheck },
   { href: "/about", label: "Web Crypto ECDH P-256 + AES-GCM Security", icon: Lock },
   { href: "/profile", label: "Earn Combined Profile Points & Climb Leaderboards", icon: Sparkles },

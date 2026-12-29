@@ -99,11 +99,12 @@ jobs:
           EOF
 
           cat > desktop-wrapper/main.js << 'EOF'
-          const { app, BrowserWindow, Menu, shell } = require("electron");
+          const { app, BrowserWindow, Menu, session, shell } = require("electron");
           const path = require("path");
 
           const APP_URL = "https://device-bridge-tau.vercel.app";
           const APP_HOST = "device-bridge-tau.vercel.app";
+          const SUPABASE_HOST = "khfzrtlantrvvwlrhcdd.supabase.co";
 
           let mainWindow = null;
 
@@ -111,12 +112,22 @@ jobs:
             try {
               const u = new URL(urlStr);
               return (
-                u.host === APP_HOST ||
-                u.host.endsWith(".vercel.app") ||
-                u.host.endsWith(".supabase.co")
+                u.protocol === "https:" &&
+                (u.host === APP_HOST || u.host === SUPABASE_HOST)
               );
             } catch {
               return false;
+            }
+          }
+
+          function safeOpenExternal(urlStr) {
+            try {
+              const u = new URL(urlStr);
+              if (u.protocol === "https:" || u.protocol === "http:" || u.protocol === "mailto:") {
+                shell.openExternal(u.toString());
+              }
+            } catch {
+              // Reject malformed or unsafe URI schemes
             }
           }
 
@@ -176,22 +187,34 @@ jobs:
                 contextIsolation: true,
                 nodeIntegration: false,
                 sandbox: true,
+                webSecurity: true,
+                allowRunningInsecureContent: false,
+                spellcheck: false,
               },
             });
+
+            session.fromPartition("persist:device-bridge").setPermissionRequestHandler(
+              (webContents, permission, callback) => {
+                const url = webContents.getURL();
+                const allowedOrigin = url.startsWith("https://" + APP_HOST);
+                const allowedPerms = new Set(["clipboard-sanitized-write", "notifications"]);
+                callback(allowedOrigin && allowedPerms.has(permission));
+              }
+            );
 
             mainWindow.webContents.setWindowOpenHandler(({ url }) => {
               if (isInternalUrl(url)) {
                 mainWindow.loadURL(url);
                 return { action: "deny" };
               }
-              shell.openExternal(url);
+              safeOpenExternal(url);
               return { action: "deny" };
             });
 
             mainWindow.webContents.on("will-navigate", (event, url) => {
               if (!isInternalUrl(url)) {
                 event.preventDefault();
-                shell.openExternal(url);
+                safeOpenExternal(url);
               }
             });
 

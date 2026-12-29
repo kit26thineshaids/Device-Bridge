@@ -33,7 +33,7 @@ describe("End-to-End Encryption (ECDH P-256 + AES-GCM) Compatibility", () => {
     );
 
     const iv = crypto.webcrypto.getRandomValues(new Uint8Array(12));
-    const secretPickupMessage = "Meet at CSE Block Room 204 at 4:00 PM. Phone: 98765-43210";
+    const secretPickupMessage = "Meet at Innovation Block Room 204 at 4:00 PM. Phone: 98765-43210";
     const encrypted = await subtle.encrypt(
       { name: "AES-GCM", iv },
       studentAes,

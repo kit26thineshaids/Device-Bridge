@@ -69,6 +69,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/security" className="hover:text-brand-600">
+                  Security Center (E2EE Keys &amp; Vault)
+                </Link>
+              </li>
+              <li>
                 <Link href="/restrictions" className="hover:text-brand-600">
                   Safety, Restrictions &amp; Appeals
                 </Link>

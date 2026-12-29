@@ -29,6 +29,15 @@ export async function POST(request: Request) {
     const email = parsed.data.email.toLowerCase();
     const password = parsed.data.password;
 
+    // Per IP+email brute-force throttle (prevents credential stuffing without blocking shared campus Wi-Fi)
+    const emailRl = checkRateLimit(`auth-login-email:${ip}:${email}`, 15, 5 * 60 * 1000);
+    if (!emailRl.allowed) {
+      return NextResponse.json(
+        { error: "Too many attempts for this account. Please wait a few minutes and try again." },
+        { status: 429, headers: { "Retry-After": String(emailRl.retryAfterSeconds) } }
+      );
+    }
+
     if (!isServerSupabaseConfigured()) {
       return NextResponse.json(
         {

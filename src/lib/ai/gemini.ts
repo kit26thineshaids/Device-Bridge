@@ -193,7 +193,7 @@ export async function generateStudentChatReply(params: {
   ) {
     return {
       reply:
-        "Device Bridge enforces strict safety: AI moderation (including instant 18+ auto-blocking) screens chats, listings, images, requests, reports, and appeals, and private handover messages use Web Crypto End-to-End Encryption (ECDH P-256 + AES-GCM). If your account is restricted, you can submit an appeal on /restrictions.",
+        "Device Bridge enforces strict safety: AI moderation (including instant 18+ auto-blocking) screens chats, listings, images, requests, reports, and appeals, and private handover messages use Web Crypto End-to-End Encryption (ECDH P-256 + AES-GCM). Open /security to manage keys, verify peer Safety Numbers, back up keys, or use the zero-upload AES-256-GCM vault. If your account is restricted, you can submit an appeal on /restrictions.",
       suggestedLaptopIds: [],
       mode: "builtin",
     };

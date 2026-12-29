@@ -166,8 +166,7 @@ jobs:
               "androidScheme": "https",
               "allowNavigation": [
                 "device-bridge-tau.vercel.app",
-                "*.vercel.app",
-                "*.supabase.co"
+                "khfzrtlantrvvwlrhcdd.supabase.co"
               ]
             },
             "android": {
@@ -300,6 +299,7 @@ jobs:
 
           public class MainActivity extends BridgeActivity {
               private static final String APP_HOST = "device-bridge-tau.vercel.app";
+              private static final String SUPABASE_HOST = "khfzrtlantrvvwlrhcdd.supabase.co";
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -339,11 +339,13 @@ jobs:
                       settings.setJavaScriptEnabled(true);
                       settings.setDomStorageEnabled(true);
                       settings.setDatabaseEnabled(true);
-                      settings.setAllowFileAccess(true);
+                      settings.setAllowFileAccess(false);
+                      settings.setAllowFileAccessFromFileURLs(false);
+                      settings.setAllowUniversalAccessFromFileURLs(false);
                       settings.setAllowContentAccess(true);
                       settings.setMediaPlaybackRequiresUserGesture(false);
                       settings.setSupportMultipleWindows(false);
-                      settings.setJavaScriptCanOpenWindowsAutomatically(true);
+                      settings.setJavaScriptCanOpenWindowsAutomatically(false);
                       settings.setBuiltInZoomControls(false);
                       settings.setDisplayZoomControls(false);
                       settings.setTextZoom(100);
@@ -352,22 +354,26 @@ jobs:
                       cookies.setAcceptCookie(true);
                       cookies.setAcceptThirdPartyCookies(webView, true);
 
-                      // Handle external links (news articles, mailto, GitHub, tel) outside WebView
+                      // Handle external links (news articles, mailto, GitHub, tel) outside WebView with strict scheme allowlist
                       webView.setWebViewClient(new BridgeWebViewClient(this.bridge) {
                           @Override
                           public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                               Uri uri = request.getUrl();
                               String scheme = uri.getScheme();
                               String host = uri.getHost();
-                              if (scheme != null && (scheme.equals("mailto") || scheme.equals("tel") || scheme.equals("sms"))) {
+                              if (scheme == null) return true;
+                              if (scheme.equals("mailto") || scheme.equals("tel") || scheme.equals("sms")) {
                                   openExternal(uri);
                                   return true;
                               }
-                              if (host != null && !host.equalsIgnoreCase(APP_HOST) && !host.endsWith(".supabase.co")) {
-                                  openExternal(uri);
+                              if (!scheme.equals("https") && !scheme.equals("http")) {
                                   return true;
                               }
-                              return super.shouldOverrideUrlLoading(view, request);
+                              if (host != null && scheme.equals("https") && (host.equalsIgnoreCase(APP_HOST) || host.equalsIgnoreCase(SUPABASE_HOST))) {
+                                  return super.shouldOverrideUrlLoading(view, request);
+                              }
+                              openExternal(uri);
+                              return true;
                           }
                       });
 

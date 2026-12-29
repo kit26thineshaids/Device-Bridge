@@ -462,22 +462,24 @@ export default async function HomePage() {
 
       {/* Security Trust Strip */}
       <section className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-        <div className="grid gap-3 rounded-3xl border border-slate-200/80 bg-surface/90 p-5 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800">
-          {SECURITY_PILLARS.map((p) => {
-            const Icon = p.icon;
-            return (
-              <div key={p.label} className="flex items-start gap-3 p-2">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
-                  <Icon className="h-4 w-4" />
+        <Link href="/security" className="group block">
+          <div className="grid gap-3 rounded-3xl border border-slate-200/80 bg-surface/90 p-5 transition-colors group-hover:border-emerald-500/60 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800">
+            {SECURITY_PILLARS.map((p) => {
+              const Icon = p.icon;
+              return (
+                <div key={p.label} className="flex items-start gap-3 p-2">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-foreground">{p.label}</p>
+                    <p className="text-[11px] text-muted">{p.detail}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs font-bold text-foreground">{p.label}</p>
-                  <p className="text-[11px] text-muted">{p.detail}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </Link>
       </section>
 
       {/* Dual Action Banner */}

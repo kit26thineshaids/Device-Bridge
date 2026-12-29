@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Lock,
   Menu,
   Moon,
   ShieldCheck,
@@ -82,6 +83,19 @@ export function Navbar({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            href="/security"
+            aria-label="Security Center & E2EE Keys"
+            title="Security Center & E2EE"
+            className={cn(
+              "flex h-9 w-9 items-center justify-center rounded-xl border transition-colors",
+              pathname === "/security"
+                ? "border-brand-500 bg-brand-500/15 text-brand-400"
+                : "border-slate-200 bg-surface text-emerald-500 hover:bg-surface-elevated dark:border-slate-700"
+            )}
+          >
+            <Lock className="h-4 w-4" />
+          </Link>
           <button
             type="button"
             onClick={toggleTheme}
@@ -160,6 +174,13 @@ export function Navbar({
               className="rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-elevated"
             >
               Bio Debug Lab
+            </Link>
+            <Link
+              href="/security"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-xl px-3 py-2 text-sm font-medium text-emerald-500 hover:bg-surface-elevated"
+            >
+              Security Center (E2EE)
             </Link>
             <hr className="my-2 border-slate-200 dark:border-slate-800" />
             {profile ? (
