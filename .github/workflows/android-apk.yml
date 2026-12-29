@@ -38,7 +38,6 @@ jobs:
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          ls -la "$SDK" || true
           SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
           if [ -x "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
@@ -48,12 +47,13 @@ jobs:
         run: |
           mkdir -p android-wrapper/www
           cp public/icons/icon-512.png android-wrapper/icon-512.png
+
           cat > android-wrapper/www/index.html << 'EOF'
           <!doctype html>
           <html>
             <head>
               <meta charset="utf-8" />
-              <meta name="viewport" content="width=device-width,initial-scale=1" />
+              <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
               <title>Device Bridge</title>
               <style>
                 body {
@@ -68,24 +68,92 @@ jobs:
                   text-align: center;
                   padding: 24px;
                 }
+                .spinner {
+                  width: 36px;
+                  height: 36px;
+                  margin: 0 auto 16px;
+                  border: 3px solid rgba(0, 255, 136, 0.25);
+                  border-top-color: #00ff88;
+                  border-radius: 999px;
+                  animation: spin 0.9s linear infinite;
+                }
+                @keyframes spin { to { transform: rotate(360deg); } }
               </style>
             </head>
             <body>
               <div>
-                <h2>Device Bridge</h2>
-                <p>Connecting to https://device-bridge-tau.vercel.app...</p>
-                <p><a href="https://device-bridge-tau.vercel.app" style="color:#00ff88">Open App</a></p>
+                <div class="spinner"></div>
+                <h2>DEVICE BRIDGE</h2>
+                <p style="color:#74b892;font-size:13px">Loading secure access network...</p>
               </div>
             </body>
           </html>
           EOF
+
+          cat > android-wrapper/www/offline.html << 'EOF'
+          <!doctype html>
+          <html>
+            <head>
+              <meta charset="utf-8" />
+              <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+              <title>Offline — Device Bridge</title>
+              <style>
+                body {
+                  margin: 0;
+                  background: #020805;
+                  color: #dcffea;
+                  font-family: system-ui, -apple-system, sans-serif;
+                  display: flex;
+                  min-height: 100vh;
+                  align-items: center;
+                  justify-content: center;
+                  padding: 24px;
+                }
+                .card {
+                  max-width: 340px;
+                  width: 100%;
+                  background: #06100b;
+                  border: 1px solid #10402a;
+                  border-radius: 20px;
+                  padding: 28px;
+                  text-align: center;
+                }
+                h1 { font-size: 20px; margin: 0 0 8px; }
+                p { color: #74b892; font-size: 13px; line-height: 1.5; margin: 0 0 20px; }
+                a, button {
+                  display: inline-block;
+                  width: 100%;
+                  box-sizing: border-box;
+                  background: #059669;
+                  color: #ffffff;
+                  border: none;
+                  border-radius: 12px;
+                  padding: 12px 16px;
+                  font-size: 14px;
+                  font-weight: 700;
+                  text-decoration: none;
+                  cursor: pointer;
+                }
+              </style>
+            </head>
+            <body>
+              <div class="card">
+                <h1>Connection Lost</h1>
+                <p>Device Bridge needs an internet connection to sync laptops, AI tools, and quiz points.</p>
+                <a href="https://device-bridge-tau.vercel.app">Reconnect &amp; Retry</a>
+              </div>
+            </body>
+          </html>
+          EOF
+
           cat > android-wrapper/package.json << 'EOF'
           {
             "name": "device-bridge-android",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "private": true
           }
           EOF
+
           cat > android-wrapper/capacitor.config.json << 'EOF'
           {
             "appId": "com.devicebridge.app",
@@ -93,8 +161,14 @@ jobs:
             "webDir": "www",
             "server": {
               "url": "https://device-bridge-tau.vercel.app",
+              "errorPath": "offline.html",
               "cleartext": false,
-              "androidScheme": "https"
+              "androidScheme": "https",
+              "allowNavigation": [
+                "device-bridge-tau.vercel.app",
+                "*.vercel.app",
+                "*.supabase.co"
+              ]
             },
             "android": {
               "allowMixedContent": false,
@@ -104,6 +178,7 @@ jobs:
             }
           }
           EOF
+
           cd android-wrapper
           npm install --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap add android
@@ -141,12 +216,205 @@ jobs:
           print("Launcher icons generated successfully.")
           PY
 
-      - name: Set Android app version & name
+      - name: Harden AndroidManifest, Gradle version & MainActivity
         run: |
-          MANIFEST="android-wrapper/android/app/src/main/AndroidManifest.xml"
-          if [ -f "$MANIFEST" ]; then
-            sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' "$MANIFEST"
-          fi
+          python3 - << 'PY'
+          import os, re, xml.etree.ElementTree as ET
+
+          # 1) Patch AndroidManifest.xml cleanly
+          manifest_path = "android-wrapper/android/app/src/main/AndroidManifest.xml"
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree = ET.parse(manifest_path)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+
+          existing_perms = {
+              el.attrib.get(f"{ns}name")
+              for el in root.findall("uses-permission")
+          }
+          needed_perms = [
+              ("android.permission.INTERNET", None),
+              ("android.permission.ACCESS_NETWORK_STATE", None),
+              ("android.permission.CAMERA", None),
+              ("android.permission.READ_MEDIA_IMAGES", None),
+              ("android.permission.READ_EXTERNAL_STORAGE", "32"),
+          ]
+          for perm, max_sdk in needed_perms:
+              if perm not in existing_perms:
+                  el = ET.Element("uses-permission")
+                  el.set(f"{ns}name", perm)
+                  if max_sdk:
+                      el.set(f"{ns}maxSdkVersion", max_sdk)
+                  root.insert(0, el)
+
+          app = root.find("application")
+          if app is not None:
+              app.set(f"{ns}allowBackup", "false")
+              app.set(f"{ns}usesCleartextTraffic", "false")
+              app.set(f"{ns}hardwareAccelerated", "true")
+              for act in app.findall("activity"):
+                  act.set(f"{ns}windowSoftInputMode", "adjustResize")
+                  act.set(f"{ns}configChanges", "orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation")
+
+          tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
+
+          # 2) Bump versionCode & versionName so Android upgrades cleanly
+          run_num = int(os.environ.get("GITHUB_RUN_NUMBER", "3"))
+          gradle_path = "android-wrapper/android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              gradle_src = f.read()
+          gradle_src = re.sub(r"versionCode\s+\d+", f"versionCode {run_num + 1}", gradle_src)
+          gradle_src = re.sub(r'versionName\s+"[^"]+"', f'versionName "1.1.{run_num}"', gradle_src)
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(gradle_src)
+
+          # 3) Write enhanced MainActivity.java:
+          #    - Proper Android 15 edge-to-edge safe-area padding & dark system bars
+          #    - Working hardware Back Button (WebView history)
+          #    - Persistent cookies & DOM storage for Supabase Auth
+          #    - External links (news, mailto, tel, github) open in system apps
+          #    - Download listener opens APK/files cleanly
+          main_activity_dir = "android-wrapper/android/app/src/main/java/com/devicebridge/app"
+          os.makedirs(main_activity_dir, exist_ok=True)
+          main_activity_java = r'''package com.devicebridge.app;
+
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.Window;
+          import android.webkit.CookieManager;
+          import android.webkit.DownloadListener;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import androidx.activity.OnBackPressedCallback;
+          import androidx.core.graphics.Insets;
+          import androidx.core.view.ViewCompat;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebViewClient;
+
+          public class MainActivity extends BridgeActivity {
+              private static final String APP_HOST = "device-bridge-tau.vercel.app";
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  // Dark hacker status bar & navigation bar (no white clash)
+                  Window window = getWindow();
+                  int darkBg = Color.parseColor("#020805");
+                  window.setStatusBarColor(darkBg);
+                  window.setNavigationBarColor(darkBg);
+                  WindowInsetsControllerCompat controller =
+                      WindowCompat.getInsetsController(window, window.getDecorView());
+                  if (controller != null) {
+                      controller.setAppearanceLightStatusBars(false);
+                      controller.setAppearanceLightNavigationBars(false);
+                  }
+
+                  // Apply safe-area padding so UI never overlaps clock/battery or home pill
+                  View rootView = findViewById(android.R.id.content);
+                  if (rootView != null) {
+                      rootView.setBackgroundColor(darkBg);
+                      ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, insets) -> {
+                          Insets bars = insets.getInsets(
+                              WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime()
+                          );
+                          v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                          return WindowInsetsCompat.CONSUMED;
+                      });
+                  }
+
+                  // Configure WebView for Supabase Auth, E2EE Crypto, File Uploads, and smooth rendering
+                  if (this.bridge != null && this.bridge.getWebView() != null) {
+                      WebView webView = this.bridge.getWebView();
+                      webView.setBackgroundColor(darkBg);
+
+                      WebSettings settings = webView.getSettings();
+                      settings.setJavaScriptEnabled(true);
+                      settings.setDomStorageEnabled(true);
+                      settings.setDatabaseEnabled(true);
+                      settings.setAllowFileAccess(true);
+                      settings.setAllowContentAccess(true);
+                      settings.setMediaPlaybackRequiresUserGesture(false);
+                      settings.setSupportMultipleWindows(false);
+                      settings.setJavaScriptCanOpenWindowsAutomatically(true);
+                      settings.setBuiltInZoomControls(false);
+                      settings.setDisplayZoomControls(false);
+                      settings.setTextZoom(100);
+
+                      CookieManager cookies = CookieManager.getInstance();
+                      cookies.setAcceptCookie(true);
+                      cookies.setAcceptThirdPartyCookies(webView, true);
+
+                      // Handle external links (news articles, mailto, GitHub, tel) outside WebView
+                      webView.setWebViewClient(new BridgeWebViewClient(this.bridge) {
+                          @Override
+                          public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                              Uri uri = request.getUrl();
+                              String scheme = uri.getScheme();
+                              String host = uri.getHost();
+                              if (scheme != null && (scheme.equals("mailto") || scheme.equals("tel") || scheme.equals("sms"))) {
+                                  openExternal(uri);
+                                  return true;
+                              }
+                              if (host != null && !host.equalsIgnoreCase(APP_HOST) && !host.endsWith(".supabase.co")) {
+                                  openExternal(uri);
+                                  return true;
+                              }
+                              return super.shouldOverrideUrlLoading(view, request);
+                          }
+                      });
+
+                      webView.setDownloadListener(new DownloadListener() {
+                          @Override
+                          public void onDownloadStart(String url, String ua, String cd, String mime, long len) {
+                              openExternal(Uri.parse(url));
+                          }
+                      });
+                  }
+
+                  // Proper Android hardware/gesture Back Button navigation
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                      @Override
+                      public void handleOnBackPressed() {
+                          if (bridge != null && bridge.getWebView() != null && bridge.getWebView().canGoBack()) {
+                              bridge.getWebView().goBack();
+                          } else {
+                              setEnabled(false);
+                              getOnBackPressedDispatcher().onBackPressed();
+                          }
+                      }
+                  });
+              }
+
+              private void openExternal(Uri uri) {
+                  try {
+                      Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      startActivity(intent);
+                  } catch (Exception ignored) {
+                      // No app available to handle this URI
+                  }
+              }
+
+              @Override
+              public void onPause() {
+                  CookieManager.getInstance().flush();
+                  super.onPause();
+              }
+          }
+          '''
+          with open(os.path.join(main_activity_dir, "MainActivity.java"), "w", encoding="utf-8") as f:
+              f.write(main_activity_java)
+
+          print("AndroidManifest, build.gradle, and MainActivity hardened successfully.")
+          PY
 
       - name: Build installable Android APK (Gradle)
         working-directory: android-wrapper/android
@@ -167,19 +435,20 @@ jobs:
       - name: Publish public global GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: "Device Bridge Android App v1.0.${{ github.run_number }}"
+          tag_name: v1.1.${{ github.run_number }}
+          name: "Device Bridge Android App v1.1.${{ github.run_number }}"
           make_latest: "true"
           body: |
-            ### Device Bridge Platform — Global Android APK
+            ### Device Bridge Platform — Fixed Android APK (v1.1.${{ github.run_number }})
             - **Direct APK Download:** `DeviceBridge.apk` (attached below)
             - **Live Web / PWA App:** https://device-bridge-tau.vercel.app
             - **Download Page:** https://device-bridge-tau.vercel.app/download
 
-            #### How to Install on Android
-            1. Download **`DeviceBridge.apk`** on your Android phone.
-            2. Open the downloaded file and allow **"Install from unknown sources"** when prompted.
-            3. Tap **Install** and launch **Device Bridge** from your home screen!
-
-            *Built automatically from source via GitHub Actions (Capacitor 7 + Android SDK, signed with debug keystore for direct sideloading).*
+            #### Bug Fixes in v1.1
+            - Fixed **Android 15 status bar & navigation bar overlap** (safe-area insets + dark system bars)
+            - Fixed **hardware/gesture Back Button** (now navigates back through pages instead of closing the app)
+            - Fixed **external links** (`Bio Today`, `Laptop Today`, `mailto:`, `GitHub`) opening cleanly in system apps
+            - Added **Camera & Storage permissions** for Student/Faculty ID card & laptop photo uploads
+            - Enabled **persistent cookies & DOM storage** for reliable Supabase Auth sessions
+            - Added **custom offline reconnect screen** (`offline.html`) + keyboard resize fix (`adjustResize`)
           files: DeviceBridge.apk

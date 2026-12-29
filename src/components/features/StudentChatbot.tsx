@@ -73,14 +73,14 @@ export function StudentChatbot() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40">
+    <div className="fixed bottom-4 right-4 z-40 sm:bottom-5 sm:right-5">
       <AnimatePresence>
         {open && (
           <motion.div
             initial={{ opacity: 0, y: 16, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.95 }}
-            className="mb-3 flex h-[440px] w-[340px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-2xl sm:w-[380px] dark:border-slate-800"
+            className="mb-3 flex h-[min(440px,68dvh)] w-[calc(100vw-2rem)] max-w-[380px] flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl"
           >
             <div className="flex items-center justify-between gradient-brand px-4 py-3 text-white">
               <div className="flex items-center gap-2">

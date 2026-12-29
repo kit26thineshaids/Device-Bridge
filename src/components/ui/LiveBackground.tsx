@@ -97,7 +97,9 @@ export function LiveBackground() {
     };
 
     if (!prefersReduced) {
-      timerId = window.setInterval(draw, 58);
+      // Slightly slower interval on narrow mobile screens for silky scrolling & lower battery use
+      const intervalMs = width < 640 ? 95 : 58;
+      timerId = window.setInterval(draw, intervalMs);
     } else {
       // Static subtle snapshot for reduced motion users
       for (let k = 0; k < 18; k++) draw();

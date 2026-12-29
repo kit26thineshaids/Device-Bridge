@@ -22,6 +22,16 @@ export function PwaInstallPrompt() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    // Never show PWA install prompt or register extra SW inside native Capacitor APK
+    const win = window as Window & {
+      Capacitor?: { isNativePlatform?: () => boolean };
+    };
+    const isCapacitorNative = Boolean(win.Capacitor?.isNativePlatform?.());
+    if (isCapacitorNative) {
+      setIsStandalone(true);
+      return;
+    }
+
     // Register service worker safely
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch((err) => {
@@ -91,7 +101,7 @@ export function PwaInstallPrompt() {
   };
 
   return (
-    <div className="fixed bottom-5 left-5 z-40 max-w-xs">
+    <div className="fixed bottom-20 left-4 right-4 z-40 sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-xs">
       <div className="rounded-2xl border border-brand-500/40 bg-surface/95 p-3.5 shadow-glow backdrop-blur-md">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-2.5">
