@@ -16,7 +16,7 @@ import {
 
 const TICKER_ITEMS = [
   { href: "/marketplace", label: "Zero-Fee Laptop Lending & Donations", icon: Laptop },
-  { href: "/download", label: "Download Android APK & Global App", icon: Sparkles },
+  { href: "/download", label: "Download App: Windows PC, Mac, Linux & Android APK", icon: Sparkles },
   { href: "/laptop-today", label: "Laptop Today: Daily AI Tech News", icon: Newspaper },
   { href: "/bio-today", label: "Bio Today: Daily Genetics, Biotech & Medical News", icon: Dna },
   { href: "/bio-debug", label: "Bio Debug: PCR, Punnett, Enzyme & Clinical Lab Cases", icon: Bug },

@@ -30,7 +30,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/download" className="hover:text-brand-600">
-                  Download App (Android APK)
+                  Download App (PC &amp; Android)
                 </Link>
               </li>
               <li>

@@ -8,9 +8,9 @@ import { DownloadAppClient } from "@/components/features/DownloadAppClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Download Device Bridge App (Android APK & Global PWA)",
+  title: "Download Device Bridge App (Windows, Mac, Linux & Android APK)",
   description:
-    "Download the official Device Bridge Android APK free worldwide or install the app on iPhone, iPad, Windows, and macOS.",
+    "Download Device Bridge free worldwide for Windows PC (.exe), macOS (.dmg), Linux (.AppImage), Android (APK), and iPhone/iPad.",
   alternates: { canonical: "/download" },
 };
 

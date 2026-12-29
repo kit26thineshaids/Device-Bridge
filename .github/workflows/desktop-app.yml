@@ -1,0 +1,319 @@
+name: Build Desktop Apps (Windows, macOS, Linux)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/desktop-app.yml"
+      - "public/icons/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            target_flag: "--win nsis portable"
+          - os: macos-latest
+            platform: mac
+            target_flag: "--mac dmg"
+          - os: ubuntu-latest
+            platform: linux
+            target_flag: "--linux AppImage"
+
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Prepare hardened Electron wrapper
+        shell: bash
+        run: |
+          mkdir -p desktop-wrapper/build
+          cp public/icons/icon-512.png desktop-wrapper/build/icon.png
+
+          cat > desktop-wrapper/offline.html << 'EOF'
+          <!doctype html>
+          <html>
+            <head>
+              <meta charset="utf-8" />
+              <title>Offline — Device Bridge</title>
+              <style>
+                body {
+                  margin: 0;
+                  background: #020805;
+                  color: #dcffea;
+                  font-family: system-ui, -apple-system, sans-serif;
+                  display: flex;
+                  min-height: 100vh;
+                  align-items: center;
+                  justify-content: center;
+                  padding: 24px;
+                }
+                .card {
+                  max-width: 400px;
+                  width: 100%;
+                  background: #06100b;
+                  border: 1px solid #10402a;
+                  border-radius: 20px;
+                  padding: 32px;
+                  text-align: center;
+                }
+                h1 { font-size: 22px; margin: 0 0 10px; }
+                p { color: #74b892; font-size: 14px; line-height: 1.5; margin: 0 0 22px; }
+                a {
+                  display: inline-block;
+                  width: 100%;
+                  box-sizing: border-box;
+                  background: #059669;
+                  color: #fff;
+                  border-radius: 12px;
+                  padding: 12px 18px;
+                  font-size: 14px;
+                  font-weight: 700;
+                  text-decoration: none;
+                }
+              </style>
+            </head>
+            <body>
+              <div class="card">
+                <h1>Connection Lost</h1>
+                <p>Device Bridge needs an internet connection to sync laptops, AI tools, and live coding arenas.</p>
+                <a href="https://device-bridge-tau.vercel.app">Reconnect &amp; Retry</a>
+              </div>
+            </body>
+          </html>
+          EOF
+
+          cat > desktop-wrapper/main.js << 'EOF'
+          const { app, BrowserWindow, Menu, shell } = require("electron");
+          const path = require("path");
+
+          const APP_URL = "https://device-bridge-tau.vercel.app";
+          const APP_HOST = "device-bridge-tau.vercel.app";
+
+          let mainWindow = null;
+
+          function isInternalUrl(urlStr) {
+            try {
+              const u = new URL(urlStr);
+              return (
+                u.host === APP_HOST ||
+                u.host.endsWith(".vercel.app") ||
+                u.host.endsWith(".supabase.co")
+              );
+            } catch {
+              return false;
+            }
+          }
+
+          function createMenu() {
+            const template = [
+              {
+                label: "Device Bridge",
+                submenu: [
+                  {
+                    label: "Home",
+                    accelerator: "CmdOrCtrl+Shift+H",
+                    click: () => mainWindow && mainWindow.loadURL(APP_URL),
+                  },
+                  {
+                    label: "Back",
+                    accelerator: "Alt+Left",
+                    click: () =>
+                      mainWindow &&
+                      mainWindow.webContents.canGoBack() &&
+                      mainWindow.webContents.goBack(),
+                  },
+                  {
+                    label: "Forward",
+                    accelerator: "Alt+Right",
+                    click: () =>
+                      mainWindow &&
+                      mainWindow.webContents.canGoForward() &&
+                      mainWindow.webContents.goForward(),
+                  },
+                  { role: "reload" },
+                  { type: "separator" },
+                  { role: "resetZoom" },
+                  { role: "zoomIn" },
+                  { role: "zoomOut" },
+                  { role: "togglefullscreen" },
+                  { type: "separator" },
+                  { role: "quit" },
+                ],
+              },
+              { role: "editMenu" },
+            ];
+            Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+          }
+
+          function createWindow() {
+            mainWindow = new BrowserWindow({
+              width: 1280,
+              height: 820,
+              minWidth: 420,
+              minHeight: 600,
+              title: "Device Bridge",
+              backgroundColor: "#020805",
+              icon: path.join(__dirname, "build", "icon.png"),
+              autoHideMenuBar: false,
+              webPreferences: {
+                partition: "persist:device-bridge",
+                contextIsolation: true,
+                nodeIntegration: false,
+                sandbox: true,
+              },
+            });
+
+            mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+              if (isInternalUrl(url)) {
+                mainWindow.loadURL(url);
+                return { action: "deny" };
+              }
+              shell.openExternal(url);
+              return { action: "deny" };
+            });
+
+            mainWindow.webContents.on("will-navigate", (event, url) => {
+              if (!isInternalUrl(url)) {
+                event.preventDefault();
+                shell.openExternal(url);
+              }
+            });
+
+            mainWindow.webContents.on("did-fail-load", (_e, code, _desc, _url, isMainFrame) => {
+              if (isMainFrame && code !== -3) {
+                mainWindow.loadFile(path.join(__dirname, "offline.html"));
+              }
+            });
+
+            mainWindow.loadURL(APP_URL);
+            mainWindow.on("closed", () => {
+              mainWindow = null;
+            });
+          }
+
+          app.whenReady().then(() => {
+            createMenu();
+            createWindow();
+            app.on("activate", () => {
+              if (BrowserWindow.getAllWindows().length === 0) createWindow();
+            });
+          });
+
+          app.on("window-all-closed", () => {
+            if (process.platform !== "darwin") app.quit();
+          });
+          EOF
+
+          cat > desktop-wrapper/package.json << 'EOF'
+          {
+            "name": "device-bridge-desktop",
+            "productName": "Device Bridge",
+            "version": "1.1.0",
+            "description": "Device Bridge Platform — Desktop App for Windows, macOS, and Linux",
+            "author": "Device Bridge Team <devicebridgekit@gmail.com>",
+            "main": "main.js",
+            "build": {
+              "appId": "com.devicebridge.desktop",
+              "productName": "Device Bridge",
+              "directories": {
+                "output": "dist",
+                "buildResources": "build"
+              },
+              "files": ["main.js", "offline.html", "build/icon.png"],
+              "win": {
+                "target": ["nsis", "portable"],
+                "icon": "build/icon.png"
+              },
+              "nsis": {
+                "oneClick": false,
+                "allowToChangeInstallationDirectory": true,
+                "artifactName": "DeviceBridge-Windows-Setup.exe"
+              },
+              "portable": {
+                "artifactName": "DeviceBridge-Windows-Portable.exe"
+              },
+              "mac": {
+                "category": "public.app-category.education",
+                "icon": "build/icon.png",
+                "artifactName": "DeviceBridge-macOS.dmg",
+                "identity": null
+              },
+              "linux": {
+                "category": "Education",
+                "icon": "build/icon.png",
+                "artifactName": "DeviceBridge-Linux.AppImage"
+              }
+            }
+          }
+          EOF
+
+          cd desktop-wrapper
+          npm install --no-audit --no-fund --save-dev electron@33 electron-builder@25
+
+      - name: Build Desktop Installer (${{ matrix.platform }})
+        shell: bash
+        working-directory: desktop-wrapper
+        run: |
+          npx electron-builder ${{ matrix.target_flag }} --publish never
+          ls -lh dist/
+
+      - name: Upload Desktop Installer artifact (${{ matrix.platform }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeviceBridge-Desktop-${{ matrix.platform }}
+          path: |
+            desktop-wrapper/dist/DeviceBridge-*.exe
+            desktop-wrapper/dist/DeviceBridge-*.dmg
+            desktop-wrapper/dist/DeviceBridge-*.AppImage
+          if-no-files-found: error
+          retention-days: 90
+
+  publish-release:
+    needs: build-desktop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all built desktop installers
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List downloaded desktop installers
+        run: ls -lh release-assets
+
+      - name: Publish permanent desktop-latest GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-latest
+          name: "Device Bridge Desktop Apps (Windows, macOS & Linux)"
+          make_latest: "false"
+          body: |
+            ### Device Bridge Platform — Global Desktop Apps (PC)
+            - **Windows Installer (`.exe`):** `DeviceBridge-Windows-Setup.exe`
+            - **Windows Portable (no install):** `DeviceBridge-Windows-Portable.exe`
+            - **macOS (`.dmg`):** `DeviceBridge-macOS.dmg`
+            - **Linux (`.AppImage`):** `DeviceBridge-Linux.AppImage`
+            - **Android APK:** https://github.com/kit26thineshaids/Device-Bridge/releases/latest/download/DeviceBridge.apk
+            - **Download Hub:** https://device-bridge-tau.vercel.app/download
+
+            *Built automatically from open-source code via GitHub Actions (Electron 33, contextIsolation + sandbox enabled, persistent sessions). Unsigned installers may show a SmartScreen/Gatekeeper prompt — click "More info → Run anyway" on Windows or right-click → Open on macOS.*
+          files: |
+            release-assets/DeviceBridge-*.exe
+            release-assets/DeviceBridge-*.dmg
+            release-assets/DeviceBridge-*.AppImage
