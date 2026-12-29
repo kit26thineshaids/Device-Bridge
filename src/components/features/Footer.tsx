@@ -29,6 +29,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/download" className="hover:text-brand-600">
+                  Download App (Android APK)
+                </Link>
+              </li>
+              <li>
                 <Link href="/laptop-today" className="hover:text-brand-600">
                   Laptop Today (AI News)
                 </Link>

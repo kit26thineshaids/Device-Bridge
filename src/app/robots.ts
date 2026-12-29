@@ -12,6 +12,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: [
           "/",
           "/marketplace",
+          "/download",
           "/laptop-today",
           "/bio-today",
           "/bio-debug",

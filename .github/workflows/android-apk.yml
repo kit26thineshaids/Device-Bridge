@@ -1,0 +1,176 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/android-apk.yml"
+      - "capacitor.config.ts"
+      - "public/icons/**"
+      - "src/app/manifest.ts"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Capacitor Android wrapper
+        run: |
+          mkdir -p android-wrapper/www
+          cp public/icons/icon-512.png android-wrapper/icon-512.png
+          cat > android-wrapper/www/index.html << 'EOF'
+          <!doctype html>
+          <html>
+            <head>
+              <meta charset="utf-8" />
+              <meta name="viewport" content="width=device-width,initial-scale=1" />
+              <title>Device Bridge</title>
+              <style>
+                body {
+                  margin: 0;
+                  background: #020805;
+                  color: #dcffea;
+                  font-family: ui-monospace, monospace;
+                  display: flex;
+                  min-height: 100vh;
+                  align-items: center;
+                  justify-content: center;
+                  text-align: center;
+                  padding: 24px;
+                }
+              </style>
+            </head>
+            <body>
+              <div>
+                <h2>Device Bridge</h2>
+                <p>Connecting to https://device-bridge-tau.vercel.app...</p>
+                <p><a href="https://device-bridge-tau.vercel.app" style="color:#00ff88">Open App</a></p>
+              </div>
+            </body>
+          </html>
+          EOF
+          cat > android-wrapper/package.json << 'EOF'
+          {
+            "name": "device-bridge-android",
+            "version": "1.0.0",
+            "private": true
+          }
+          EOF
+          cat > android-wrapper/capacitor.config.json << 'EOF'
+          {
+            "appId": "com.devicebridge.app",
+            "appName": "Device Bridge",
+            "webDir": "www",
+            "server": {
+              "url": "https://device-bridge-tau.vercel.app",
+              "cleartext": false,
+              "androidScheme": "https"
+            },
+            "android": {
+              "allowMixedContent": false,
+              "captureInput": true,
+              "webContentsDebuggingEnabled": false,
+              "backgroundColor": "#020805"
+            }
+          }
+          EOF
+          cd android-wrapper
+          npm install --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap add android
+
+      - name: Generate Android launcher icons from custom logo
+        run: |
+          python3 - << 'PY' || true
+          import os, subprocess, sys
+          try:
+              from PIL import Image
+          except ImportError:
+              subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "Pillow"])
+              from PIL import Image
+
+          src = Image.open("public/icons/icon-512.png").convert("RGBA")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          res_root = "android-wrapper/android/app/src/main/res"
+          for folder, px in sizes.items():
+              out_dir = os.path.join(res_root, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = src.resize((px, px), Image.LANCZOS)
+              resized.save(os.path.join(out_dir, "ic_launcher.png"))
+              resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
+              fg = Image.new("RGBA", (px, px), (2, 8, 5, 255))
+              inner = src.resize((int(px * 0.72), int(px * 0.72)), Image.LANCZOS)
+              offset = (px - inner.width) // 2
+              fg.paste(inner, (offset, offset), inner)
+              fg.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+          print("Launcher icons generated successfully.")
+          PY
+
+      - name: Set Android app version & name
+        run: |
+          MANIFEST="android-wrapper/android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' "$MANIFEST"
+          fi
+
+      - name: Build installable Android APK (Gradle)
+        working-directory: android-wrapper/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../../DeviceBridge.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeviceBridge-APK
+          path: DeviceBridge.apk
+          retention-days: 90
+
+      - name: Publish public global GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: "Device Bridge Android App v1.0.${{ github.run_number }}"
+          make_latest: "true"
+          body: |
+            ### Device Bridge Platform — Global Android APK
+            - **Direct APK Download:** `DeviceBridge.apk` (attached below)
+            - **Live Web / PWA App:** https://device-bridge-tau.vercel.app
+            - **Download Page:** https://device-bridge-tau.vercel.app/download
+
+            #### How to Install on Android
+            1. Download **`DeviceBridge.apk`** on your Android phone.
+            2. Open the downloaded file and allow **"Install from unknown sources"** when prompted.
+            3. Tap **Install** and launch **Device Bridge** from your home screen!
+
+            *Built automatically from source via GitHub Actions (Capacitor 7 + Android SDK, signed with debug keystore for direct sideloading).*
+          files: DeviceBridge.apk
