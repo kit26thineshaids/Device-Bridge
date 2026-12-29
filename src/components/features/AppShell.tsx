@@ -7,6 +7,7 @@ import { LiveBackground } from "@/components/ui/LiveBackground";
 import { LiveSystemTicker } from "@/components/ui/LiveSystemTicker";
 import { NotificationBell } from "@/components/features/NotificationBell";
 import { StudentChatbot } from "@/components/features/StudentChatbot";
+import { PwaInstallPrompt } from "@/components/features/PwaInstallPrompt";
 import type { Profile } from "@/types/database";
 
 export function AppShell({
@@ -43,6 +44,7 @@ export function AppShell({
         <LiveSystemTicker />
         <div className="flex-1">{children}</div>
       </div>
+      <PwaInstallPrompt />
       {showChatbot && <StudentChatbot />}
     </div>
   );

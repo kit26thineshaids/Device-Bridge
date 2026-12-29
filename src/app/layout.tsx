@@ -1,10 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_APP_URL ?? "https://device-bridge-tau.vercel.app";
+
+export const viewport: Viewport = {
+  themeColor: "#020805",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -15,6 +22,18 @@ export const metadata: Metadata = {
   description:
     "Device Bridge Platform connects financially struggling college students with donors, faculty, seniors, and IT partners for zero-fee laptop lending and donations. Supporting UN SDG 10 & SDG 12 with AI moderation and end-to-end encryption.",
   applicationName: "Device Bridge Platform",
+  appleWebApp: {
+    capable: true,
+    title: "Device Bridge",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
   keywords: [
     "Device Bridge",
     "Device Bridge Platform",
